@@ -1997,6 +1997,9 @@ async def health():
 @app.on_event("startup")
 async def startup():
     """Initialize database tables and seed data on app start."""
+    if os.getenv("SKIP_DB_INIT") == "1":
+        logger.info("SKIP_DB_INIT=1 — skipping database initialization")
+        return
     await init_db()
     from seed import seed_all
     await seed_all()
