@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+
+{% block title %} — Whitelist de IPs{% endblock %}
+
+{% block content %}
+{% set active_page = 'admin_whitelist' %}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    {# ─── Header ─────────────────────────────────────────────── #}
+    <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-100">🛡️ Whitelist de IPs</h1>
+            <p class="text-sm text-gray-400 mt-1">
+                Gestiona las direcciones IP autorizadas para acceder al Manager.
+            </p>
+        </div>
+        <div class="flex items-center gap-3">
+            <a href="/admin" class="text-sm bg-gray-700 hover:bg-gray-600 text-gray-200 px-4 py-2 rounded-lg transition border border-gray-600">
+                ← Volver a Admin
+            </a>
+        </div>
+    </div>
+
+    {# ─── Flash Messages ─────────────────────────────────────── #}
+    {% if message %}
+    <div class="bg-emerald-900/50 text-emerald-300 px-4 py-3 rounded-lg border border-emerald-700 mb-6 text-sm flex items-center gap-2">
+        <span>✅</span>
+        <span>{{ message }}</span>
+    </div>
+    {% endif %}
+
+    {% if error %}
+    <div class="bg-red-900/50 text-red-300 px-4 py-3 rounded-lg border border-red-700 mb-6 text-sm flex items-center gap-2">
+        <span>❌</span>
+        <span>{{ error }}</span>
+    </div>
+    {% endif %}
+
+    {# ─── IPs Table ─────────────────────────────────────────── #}
+    <section class="mb-10">
+        <h2 class="text-lg font-semibold text-gray-200 flex items-center gap-2 mb-4">
+            <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+            </svg>
+            IPs Autorizadas
+            <span class="text-gray-500 font-normal text-xs">({{ whitelist|length if whitelist else 0 }})</span>
+        </h2>
+
+        {% if whitelist and whitelist|length > 0 %}
+        <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm whitelist-table">
+                    <thead>
+                        <tr class="bg-gray-900/50 text-gray-400 text-xs uppercase tracking-wider">
+                            <th class="text-left px-6 py-3 font-medium">IP</th>
+                            <th class="text-left px-6 py-3 font-medium">Etiqueta</th>
+                            <th class="text-left px-6 py-3 font-medium">Agregado por</th>
+                            <th class="text-left px-6 py-3 font-medium">Fecha</th>
+                            <th class="text-left px-6 py-3 font-medium">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-700">
+                        {% for entry in whitelist %}
+                        <tr class="hover:bg-gray-700/50 transition">
+                            <td class="px-6 py-3 font-mono text-sm text-gray-200">
+                                {{ entry.ip }}
+                                {% if entry.always %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-900/50 text-yellow-300 border border-yellow-800 ml-2 badge-siempre">Siempre</span>
+                                {% endif %}
+                                {% if entry.is_vpn %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-purple-900/50 text-purple-300 border border-purple-800 ml-2 badge-vpn">VPN</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-3 text-gray-400">{{ entry.label }}</td>
+                            <td class="px-6 py-3 text-gray-400">{{ entry.added_by }}</td>
+                            <td class="px-6 py-3 text-gray-400 text-xs">{{ entry.date }}</td>
+                            <td class="px-6 py-3">
+                                {% if not entry.always %}
+                                <form method="POST" action="/admin/whitelist/remove" class="inline"
+                                      onsubmit="return confirm('¿Quitar {{ entry.ip }} ({{ entry.label }}) de la whitelist?')">
+                                    <input type="hidden" name="_csrf_token" value="{{ get_csrf_token(request) }}">
+                                    <input type="hidden" name="ip" value="{{ entry.ip }}">
+                                    <button type="submit" class="btn-quitar text-xs bg-red-700 hover:bg-red-600 text-white px-3 py-1.5 rounded transition border border-red-600">
+                                        Quitar
+                                    </button>
+                                </form>
+                                {% else %}
+                                <span class="text-xs text-gray-500 italic">Protegida</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="bg-gray-800 rounded-xl border border-gray-700 p-8 text-center">
+            <svg class="w-12 h-12 mx-auto text-gray-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+            <p class="text-gray-500 text-sm">No hay IPs en la whitelist además de las configuradas manualmente en Nginx.</p>
+        </div>
+        {% endif %}
+    </section>
+
+    {# ─── Add IP Form ───────────────────────────────────────── #}
+    <section class="mb-10" id="add-ip">
+        <h2 class="text-lg font-semibold text-gray-200 flex items-center gap-2 mb-4">
+            <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+            </svg>
+            Agregar Nueva IP
+        </h2>
+
+        <div class="bg-gray-800 rounded-xl border border-gray-700 p-6">
+            <form method="POST" action="/admin/whitelist/add" class="space-y-4">
+                <input type="hidden" name="_csrf_token" value="{{ get_csrf_token(request) }}">
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="ip" class="block text-sm font-medium text-gray-300 mb-1">
+                            Dirección IP <span class="text-red-400">*</span>
+                        </label>
+                        <input type="text" id="ip" name="ip" required
+                            placeholder="192.168.1.100 o 2001:db8::1"
+                            pattern="^([0-9]{1,3}\.){3}[0-9]{1,3}$|^([0-9a-fA-F]{0,4}:){1,7}[0-9a-fA-F]{0,4}$|^([0-9]{1,3}\.){3}[0-9]{1,3}/[0-9]{1,2}$"
+                            title="Formato IPv4 (ej: 192.168.1.100), IPv6, o red CIDR (ej: 10.0.0.0/24)"
+                            class="w-full px-3 py-2.5 bg-gray-900 border border-gray-600 rounded-lg text-sm text-gray-200 placeholder-gray-500 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition font-mono">
+                        <p class="text-xs text-gray-500 mt-1">IPv4, IPv6 o rango CIDR (ej: <code class="text-emerald-400">10.0.0.0/24</code>)</p>
+                    </div>
+
+                    <div>
+                        <label for="label" class="block text-sm font-medium text-gray-300 mb-1">
+                            Etiqueta <span class="text-red-400">*</span>
+                        </label>
+                        <input type="text" id="label" name="label" required
+                            placeholder="Rony - Casa"
+                            class="w-full px-3 py-2.5 bg-gray-900 border border-gray-600 rounded-lg text-sm text-gray-200 placeholder-gray-500 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                        <p class="text-xs text-gray-500 mt-1">Ej: "Rony - Casa", "Co-admin - Argentina"</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 pt-2">
+                    <button type="submit" class="btn-agregar bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition shadow-lg shadow-emerald-900/30">
+                        ✅ Agregar IP
+                    </button>
+                    <button type="reset" class="text-sm bg-gray-700 hover:bg-gray-600 text-gray-300 px-4 py-2.5 rounded-lg transition border border-gray-600">
+                        Limpiar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    {# ─── Recargar Nginx ───────────────────────────────────── #}
+    <section class="mb-10">
+        <h2 class="text-lg font-semibold text-gray-200 flex items-center gap-2 mb-4">
+            <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            Aplicar Cambios
+        </h2>
+
+        <div class="bg-gray-800 rounded-xl border border-gray-700 p-6">
+            <p class="text-sm text-gray-400 mb-4">
+                Después de agregar o quitar IPs, recarga Nginx para aplicar los cambios sin interrumpir el servicio.
+            </p>
+            <form method="POST" action="/admin/whitelist/reload">
+                <input type="hidden" name="_csrf_token" value="{{ get_csrf_token(request) }}">
+                <button type="submit" class="btn-recargar bg-cyan-700 hover:bg-cyan-600 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition shadow-lg shadow-cyan-900/30"
+                        onclick="return confirm('¿Recargar Nginx? Los cambios se aplicarán sin downtime.')">
+                    🔄 Recargar Nginx
+                </button>
+            </form>
+        </div>
+    </section>
+
+    {# ─── Help Section ──────────────────────────────────────── #}
+    <section class="mb-10">
+        <h2 class="text-lg font-semibold text-gray-200 flex items-center gap-2 mb-4">
+            <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            Ayuda
+        </h2>
+
+        <div class="bg-gray-800 rounded-xl border border-gray-700 p-6 space-y-4">
+            <div class="flex items-start gap-3">
+                <span class="text-blue-400 mt-0.5">💡</span>
+                <div>
+                    <p class="text-sm text-gray-300">
+                        <strong class="text-gray-200">¿No sabes cuál es tu IP?</strong><br>
+                        Visita <a href="https://whatsmyip.com" target="_blank" rel="noopener noreferrer"
+                                  class="text-emerald-400 hover:text-emerald-300 underline">https://whatsmyip.com</a>
+                        y copia la IP que aparece allí. Si tu ISP asigna IP dinámica, considera usar una VPN o
+                        un DNS dinámico.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+                <span class="text-yellow-400 mt-0.5">🔒</span>
+                <div>
+                    <p class="text-sm text-gray-400">
+                        <strong class="text-gray-200">Laptop de Rony:</strong>
+                        La IP de la laptop de Rony tiene acceso permanente.
+                        Está configurada manualmente en <code class="text-emerald-400">nginx.conf</code>
+                        y no puede quitarse desde este panel por seguridad.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+                <span class="text-red-400 mt-0.5">⚠️</span>
+                <div>
+                    <p class="text-sm text-gray-400">
+                        <strong class="text-gray-200">Token de emergencia:</strong>
+                        Si nadie tiene acceso (ni siquiera la laptop de Rony),
+                        puedes generar un token de un solo uso viajando SSH al servidor y ejecutando:
+                    </p>
+                    <pre class="mt-2 bg-gray-900 rounded-lg p-3 text-xs text-gray-300 font-mono border border-gray-700 overflow-x-auto">./scripts/emergency-token.sh</pre>
+                    <p class="text-xs text-gray-500 mt-1">
+                        El token será válido por 15 minutos y permitirá un solo acceso.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<style>
+/* ─── Responsive Table ─────────────────────────── */
+.whitelist-table {
+    min-width: 640px;
+}
+
+@media (max-width: 768px) {
+    .whitelist-table thead {
+        display: none;
+    }
+    .whitelist-table tbody,
+    .whitelist-table tr,
+    .whitelist-table td {
+        display: block;
+        width: 100%;
+    }
+    .whitelist-table tr {
+        padding: 1rem;
+        border-bottom: 1px solid #374151;
+    }
+    .whitelist-table td {
+        padding: 0.25rem 0 !important;
+        border: none !important;
+        text-align: left !important;
+    }
+    .whitelist-table td::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #9CA3AF;
+        margin-bottom: 0.1rem;
+    }
+    .whitelist-table td:last-child {
+        padding-top: 0.5rem !important;
+    }
+}
+
+/* ─── Buttons ──────────────────────────────────── */
+.btn-agregar {
+    box-shadow: 0 4px 14px -2px rgba(5, 150, 105, 0.3);
+}
+.btn-quitar {
+    box-shadow: 0 2px 8px -2px rgba(185, 28, 28, 0.3);
+}
+.btn-recargar {
+    box-shadow: 0 4px 14px -2px rgba(8, 145, 178, 0.3);
+}
+
+.btn-agregar:active { transform: scale(0.97); }
+.btn-quitar:active { transform: scale(0.97); }
+.btn-recargar:active { transform: scale(0.97); }
+
+/* ─── Badges ───────────────────────────────────── */
+.badge-siempre {
+    font-size: 0.65rem;
+    letter-spacing: 0.02em;
+}
+.badge-vpn {
+    font-size: 0.65rem;
+    letter-spacing: 0.02em;
+}
+
+/* ─── Help Pre Block ──────────────────────────── */
+pre {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+</style>
+{% endblock %}

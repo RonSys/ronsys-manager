@@ -1,0 +1,154 @@
+{% extends "admin.html" %}
+{% block title %} — Sesiones activas{% endblock %}
+
+{% block extra_head %}
+<style>
+.vpn-badge { padding: 4px 10px; border-radius: 12px; font-size: 12px; margin-left: 10px; }
+.vpn-ok { background: #d4edda; color: #155724; }
+.vpn-err { background: #f8d7da; color: #721c24; }
+.vpn-na { background: #e2e3e5; color: #383d41; }
+.session-table { width: 100%; border-collapse: collapse; }
+.session-table th { background: #f8f9fa; padding: 10px; text-align: left; }
+.session-table td { padding: 10px; border-bottom: 1px solid #dee2e6; }
+.session-current { background: #e8f4fd; }
+.btn-force-logout { background: #dc3545; color: white; border: none; padding: 5px 12px; border-radius: 4px; cursor: pointer; }
+.alert-warning { background: #fff3cd; border: 1px solid #ffc107; padding: 12px; border-radius: 6px; margin-bottom: 20px; }
+</style>
+{% endblock %}
+
+{% block admin_main %}
+<section class="mb-10">
+    <h2 class="text-lg font-semibold text-gray-200 flex items-center gap-2 mb-4">
+        <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/>
+        </svg>
+        Sesiones activas
+        <span class="text-gray-500 font-normal text-xs">(actualizado cada 30s)</span>
+    </h2>
+
+    <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
+        <table class="session-table" id="sessions-table">
+            <thead>
+                <tr class="bg-gray-900/50 text-gray-400 text-xs uppercase tracking-wider">
+                    <th class="px-6 py-3 font-medium">Usuario</th>
+                    <th class="px-6 py-3 font-medium">IP</th>
+                    <th class="px-6 py-3 font-medium">País</th>
+                    <th class="px-6 py-3 font-medium">Inicio de sesión</th>
+                    <th class="px-6 py-3 font-medium">Última actividad</th>
+                    <th class="px-6 py-3 font-medium">Acción</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-700" id="sessions-body">
+                {# Las filas se renderizan desde el servidor y se refrescan vía JS #}
+            </tbody>
+        </table>
+    </div>
+
+    <p class="text-xs text-gray-500 mt-3">
+        {% if current_user %}
+        Tu sesión actual está resaltada en <span class="text-blue-400">azul</span>.
+        {% endif %}
+        Las sesiones se actualizan automáticamente cada 30 segundos.
+    </p>
+</section>
+
+<script>
+// ─── Cargar sesiones ────────────────────────────────────────────
+function loadSessions() {
+    fetch('/api/sessions')
+        .then(r => {
+            if (!r.ok) throw new Error('Error ' + r.status);
+            return r.json();
+        })
+        .then(data => {
+            const tbody = document.getElementById('sessions-body');
+            tbody.innerHTML = '';
+            if (!data.sessions || data.sessions.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-gray-500">No hay sesiones activas.</td></tr>';
+                return;
+            }
+            data.sessions.forEach(s => {
+                const tr = document.createElement('tr');
+                const isCurrent = s.is_current === true;
+                if (isCurrent) {
+                    tr.className = 'session-current';
+                }
+                const flagMap = {
+                    'España': '🇪🇸',
+                    'Argentina': '🇦🇷',
+                    'Brasil': '🇧🇷',
+                    'Mexico': '🇲🇽',
+                    'Colombia': '🇨🇴',
+                    'Chile': '🇨🇱',
+                    'Peru': '🇵🇪',
+                    'Uruguay': '🇺🇾',
+                    'Estados Unidos': '🇺🇸',
+                    'EE.UU.': '🇺🇸',
+                };
+                const flag = flagMap[s.country] || '🌍';
+                const countryDisplay = flag + ' ' + s.country;
+
+                tr.innerHTML = `
+                    <td class="px-6 py-3 font-medium text-gray-200">${escapeHtml(s.email || s.username || '—')}</td>
+                    <td class="px-6 py-3 font-mono text-xs text-gray-400">${escapeHtml(s.ip || '—')}</td>
+                    <td class="px-6 py-3 text-gray-400">${countryDisplay}</td>
+                    <td class="px-6 py-3 text-gray-400">${escapeHtml(s.login_at || '—')}</td>
+                    <td class="px-6 py-3 text-gray-400">${escapeHtml(s.last_activity || '—')}</td>
+                    <td class="px-6 py-3">${isCurrent ? '<span class="text-xs text-gray-500">—</span>' :
+                        `<button class="btn-force-logout" onclick="forceLogout('${s.id}', '${escapeHtml(s.email || s.username)}')">Cerrar sesión</button>`
+                    }</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        })
+        .catch(err => {
+            console.error('Error loading sessions:', err);
+            const tbody = document.getElementById('sessions-body');
+            tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-red-400">Error al cargar sesiones. Intente de nuevo.</td></tr>';
+        });
+}
+
+// ─── Escape HTML para evitar XSS ──────────────────────────────────
+function escapeHtml(str) {
+    if (!str) return '';
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+// ─── Force logout ───────────────────────────────────────────────
+function forceLogout(sessionId, email) {
+    if (!confirm('¿Estás seguro de cerrar la sesión de ' + email + '?\n\nEl usuario recibirá una notificación y deberá volver a iniciar sesión.')) {
+        return;
+    }
+    fetch('/admin/sesiones/' + encodeURIComponent(sessionId) + '/force-logout', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': '{{ get_csrf_token(request) }}'
+        }
+    })
+    .then(r => {
+        if (!r.ok) throw new Error('Error ' + r.status);
+        return r.json();
+    })
+    .then(data => {
+        if (data.success) {
+            loadSessions(); // refrescar tabla
+        } else {
+            alert('Error: ' + (data.error || 'No se pudo cerrar la sesión'));
+        }
+    })
+    .catch(err => {
+        alert('Error al cerrar sesión: ' + err.message);
+    });
+}
+
+// ─── Auto-refresh cada 30 segundos ──────────────────────────────
+document.addEventListener('DOMContentLoaded', function() {
+    loadSessions();
+    setInterval(loadSessions, 30000);
+});
+</script>
+{% endblock %}

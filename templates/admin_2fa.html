@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %} — 2FA{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="mb-6">
+        <a href="/admin" class="text-sm text-emerald-400 hover:text-emerald-300">&larr; Volver al panel</a>
+        <h1 class="text-2xl font-bold mt-2">Autenticación de dos factores (2FA)</h1>
+    </div>
+
+    {% if already_enabled and not verified and not disabled %}
+    <div class="bg-gray-800 rounded-lg p-6">
+        <div class="flex items-center gap-3 mb-4">
+            <span class="inline-block w-3 h-3 bg-green-500 rounded-full"></span>
+            <span class="text-green-400 font-medium">2FA está activo</span>
+        </div>
+        <p class="text-gray-400 mb-4">La autenticación de dos factores está habilitada para tu cuenta.</p>
+        <details class="mt-4">
+            <summary class="text-red-400 cursor-pointer hover:text-red-300 text-sm">Desactivar 2FA</summary>
+            <form method="post" action="/admin/2fa/disable" class="mt-3 space-y-3 bg-gray-900 p-4 rounded-lg">
+                <label class="block text-sm text-gray-300">Ingresa tu contraseña para confirmar:</label>
+                <input type="password" name="password" required
+                    class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-red-500">
+                <button type="submit"
+                    class="bg-red-600 hover:bg-red-500 text-white font-medium py-2 px-4 rounded-lg transition-colors">
+                    Desactivar 2FA
+                </button>
+            </form>
+        </details>
+    </div>
+    {% endif %}
+
+    {% if verified %}
+    <div class="bg-green-900/50 border border-green-500 text-green-300 px-6 py-4 rounded-lg mb-6">
+        ✅ ¡2FA activado correctamente! En el próximo login, después de tu contraseña, se te pedirá un código TOTP.
+    </div>
+    {% endif %}
+
+    {% if disabled %}
+    <div class="bg-yellow-900/50 border border-yellow-500 text-yellow-300 px-6 py-4 rounded-lg mb-6">
+        2FA ha sido desactivado. Puedes volver a configurarlo cuando quieras.
+    </div>
+    {% endif %}
+
+    {% if error %}
+    <div class="bg-red-900/50 border border-red-500 text-red-300 px-4 py-3 rounded-lg mb-4">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    {% if secret and uri and recovery_codes %}
+    <div class="space-y-6">
+        <!-- QR Code -->
+        <div class="bg-gray-800 rounded-lg p-6">
+            <h2 class="text-xl font-semibold mb-4">1. Escanea el código QR</h2>
+            <p class="text-gray-400 mb-4">Usa Google Authenticator, Authy, Bitwarden o cualquier app compatible con TOTP:</p>
+            <div class="bg-white rounded-lg p-4 inline-block">
+                <div id="qrcode"></div>
+            </div>
+            <p class="text-gray-500 text-xs mt-2">O ingresa manualmente: <code class="text-emerald-400 bg-gray-900 px-2 py-1 rounded">{{ secret }}</code></p>
+        </div>
+
+        <!-- Verify -->
+        <div class="bg-gray-800 rounded-lg p-6">
+            <h2 class="text-xl font-semibold mb-4">2. Verifica el código</h2>
+            <p class="text-gray-400 mb-4">Ingresa el código de 6 dígitos que muestra tu app para confirmar:</p>
+            <form method="post" action="/admin/2fa/verify" class="space-y-3 max-w-sm">
+                <input type="text" name="code" required autocomplete="off" placeholder="000000"
+                    class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-emerald-500 text-center text-2xl tracking-widest">
+                <button type="submit"
+                    class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2 px-4 rounded-lg transition-colors">
+                    Verificar y activar 2FA
+                </button>
+            </form>
+        </div>
+
+        <!-- Recovery codes -->
+        <div class="bg-gray-800 rounded-lg p-6 border-2 border-yellow-600">
+            <h2 class="text-xl font-semibold mb-2 text-yellow-400">3. Códigos de recuperación</h2>
+            <p class="text-red-400 text-sm mb-4 font-bold">⚠️ Guarda estos códigos en un lugar seguro. No se mostrarán de nuevo.</p>
+            <div class="bg-gray-900 rounded-lg p-4 font-mono text-sm space-y-1">
+                {% for code in recovery_codes %}
+                <div class="text-emerald-300">{{ code }}</div>
+                {% endfor %}
+            </div>
+            <p class="text-gray-400 text-xs mt-3">Cada código solo puede usarse una vez. Cuando te quede 1, te sugeriremos regenerarlos.</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script>
+{% if uri %}
+new QRCode(document.getElementById("qrcode"), {
+    text: "{{ uri|e }}",
+    width: 200,
+    height: 200,
+});
+{% endif %}
+</script>
+{% endblock %}

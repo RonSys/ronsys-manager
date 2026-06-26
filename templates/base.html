@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RonSys Manager{% block title %}{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col">
+    {% block nav %}
+    <nav class="bg-gray-800 border-b border-gray-700 px-6 py-3 flex items-center justify-between">
+        <a href="/" class="text-xl font-bold text-emerald-400">RonSys Manager</a>
+        <div class="flex items-center gap-4">
+            {% if user %}
+                <span class="text-sm text-gray-400">{{ user.name }}</span>
+                <a href="/dashboard" class="text-sm text-emerald-400 hover:text-emerald-300">Dashboard</a>
+                {% if user.is_admin %}
+                <a href="/admin" class="text-sm text-amber-400 hover:text-amber-300">Admin</a>
+                {% endif %}
+                <a href="/logout" class="text-sm text-red-400 hover:text-red-300">Cerrar Sesión</a>
+            {% else %}
+                <a href="/login" class="text-sm text-emerald-400 hover:text-emerald-300">Iniciar Sesión</a>
+                <a href="/register" class="text-sm bg-emerald-600 hover:bg-emerald-500 px-3 py-1 rounded">Registrarse</a>
+            {% endif %}
+        </div>
+    </nav>
+    {% endblock %}
+
+    <main class="flex-1 container mx-auto px-4 py-8">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-gray-800 border-t border-gray-700 text-center text-gray-500 text-xs py-4">
+        RonSys Ecosystem &copy; 2026 — Managed with RonSys Manager
+    </footer>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

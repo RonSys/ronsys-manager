@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — RonSys Ecosystem{% endblock %}
+
+{% block content %}
+{% set active_page = 'dashboard' %}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-100">Dashboard de Servicios</h1>
+            <p class="text-sm text-gray-400 mt-1">
+                {% if projects %}
+                {{ projects|length }} proyecto(s) en el ecosistema
+                {% endif %}
+                {% if user %}
+                · Bienvenido, <span class="font-medium text-gray-300">{{ user.name }}</span>
+                {% endif %}
+            </p>
+        </div>
+        <div class="mt-4 sm:mt-0">
+            <a href="/dashboard" class="inline-block bg-gray-700 hover:bg-gray-600 text-gray-200 px-4 py-2 rounded-lg text-sm transition">
+                ↻ Refrescar
+            </a>
+        </div>
+    </div>
+
+    <!-- Toast container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2" style="display:none;"></div>
+
+    {% if message %}
+    <div class="bg-emerald-900/50 text-emerald-300 px-4 py-3 rounded-lg border border-emerald-700 mb-6">
+        {{ message }}
+    </div>
+    {% endif %}
+
+    {% if projects %}
+        {% for project in projects %}
+        <div class="bg-gray-800 rounded-xl border border-gray-700 mb-6 overflow-hidden" id="project-{{ project.name|slugify }}">
+            <!-- Project header -->
+            <div class="flex items-center justify-between px-6 py-4 bg-gray-800 border-b border-gray-700">
+                <div class="flex items-center gap-3">
+                    <h2 class="text-lg font-semibold text-gray-100">{{ project.name }}</h2>
+                    <span class="text-xs text-gray-500">({{ project.container_count }} contenedor(es))</span>
+                </div>
+                {% if user and user.is_admin %}
+                <div class="flex items-center gap-2 project-actions" data-project="{{ project.name }}">
+                    <input type="hidden" name="_csrf_token" value="{{ get_csrf_token(request) }}">
+                    {% set has_running = project.containers | selectattr('status', 'equalto', 'running') | list | length > 0 %}
+                    {% set has_stopped = project.containers | selectattr('status', 'in', ['stopped', 'exited']) | list | length > 0 %}
+                    <span class="loading-spinner text-gray-500 text-sm" style="display:none;">⏳ Procesando...</span>
+                    {% if has_stopped %}
+                    <button type="button" class="project-btn-start text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded transition"
+                            data-project="{{ project.name }}" data-action="start">▶ Iniciar todo</button>
+                    {% else %}
+                    <button class="text-xs bg-gray-700 text-gray-400 px-3 py-1.5 rounded cursor-not-allowed" disabled aria-disabled="true">▶ Iniciar todo</button>
+                    {% endif %}
+                    {% if has_running %}
+                    <button type="button" class="project-btn-stop text-xs bg-red-600 hover:bg-red-500 text-white px-3 py-1.5 rounded transition"
+                            data-project="{{ project.name }}" data-action="stop"
+                            onclick="console.log('🔴 Detener todo clicked for {{ project.name }}');">⏹ Detener todo</button>
+                    <button type="button" class="project-btn-restart text-xs bg-yellow-600 hover:bg-yellow-500 text-white px-3 py-1.5 rounded transition"
+                            data-project="{{ project.name }}" data-action="restart">↻ Reiniciar todo</button>
+                    {% else %}
+                    <button class="text-xs bg-gray-700 text-gray-400 px-3 py-1.5 rounded cursor-not-allowed" disabled aria-disabled="true">⏹ Detener todo</button>
+                    <button class="text-xs bg-gray-700 text-gray-400 px-3 py-1.5 rounded cursor-not-allowed" disabled aria-disabled="true">↻ Reiniciar todo</button>
+                    {% endif %}
+                </div>
+                {% endif %}
+                <div class="flex items-center gap-3">
+                    {% if project.phase == "development" %}
+                    <span class="text-xs bg-blue-900/50 text-blue-300 px-2 py-0.5 rounded-full border border-blue-800">🔧 Desarrollo</span>
+                    {% endif %}
+                    {% if project.overall_status == "development" %}
+                    <span class="inline-flex items-center gap-1 text-blue-400 text-sm"><span class="w-2.5 h-2.5 bg-blue-400 rounded-full inline-block animate-pulse"></span>En Desarrollo</span>
+                    {% elif project.overall_status == "running" %}
+                    <span class="inline-flex items-center gap-1 text-green-400 text-sm"><span class="w-2.5 h-2.5 bg-green-400 rounded-full inline-block"></span>Operativo</span>
+                    {% elif project.overall_status == "stopped" %}
+                    <span class="inline-flex items-center gap-1 text-red-400 text-sm"><span class="w-2.5 h-2.5 bg-red-400 rounded-full inline-block"></span>Detenido</span>
+                    {% elif project.overall_status == "nodocker" %}
+                    <span class="inline-flex items-center gap-1 text-yellow-400 text-sm"><span class="w-2.5 h-2.5 bg-yellow-400 rounded-full inline-block"></span>⏳ Pendiente de deploy</span>
+                    {% else %}
+                    <span class="inline-flex items-center gap-1 text-gray-500 text-sm"><span class="w-2.5 h-2.5 bg-gray-500 rounded-full inline-block"></span>Sin estado</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Project info: service URL + demo credentials -->
+            {% if project.service_url or project.demo_creds %}
+            <div class="border-b border-gray-700 px-6 py-3 bg-gray-900/30">
+                <div class="flex flex-wrap items-center gap-3">
+                    {% if project.service_url %}
+                    <a href="{{ project.service_url }}" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center gap-1.5 text-xs bg-gray-700 hover:bg-gray-600 text-gray-200 px-3 py-1.5 rounded transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                        Abrir servicio
+                    </a>
+                    {% endif %}
+                    {% if project.demo_creds %}
+                    {% set creds = project.demo_creds | from_json %}
+                    <div class="text-xs text-gray-400">
+                        <span class="text-gray-500 font-medium">Credenciales demo:</span>
+                        <div class="inline-flex flex-wrap gap-1.5 ml-1">
+                        {% for c in creds %}
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-gray-800 border border-gray-600 text-gray-300">
+                                <span class="text-emerald-400 font-medium">{{ c.role }}:</span>
+                                {{ c.email }} / {{ c.password }}
+                            </span>
+                        {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Container table -->
+            {% if project.containers %}
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="bg-gray-900/50 text-gray-400 text-xs uppercase tracking-wider">
+                            <th class="text-left px-6 py-3 font-medium">Nombre</th>
+                            <th class="text-left px-6 py-3 font-medium">Imagen</th>
+                            <th class="text-left px-6 py-3 font-medium">Estado</th>
+                            <th class="text-left px-6 py-3 font-medium">Puertos</th>
+                            <th class="text-left px-6 py-3 font-medium">Uptime</th>
+                            <th class="text-left px-6 py-3 font-medium">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-700">
+                        {% for c in project.containers %}
+                        <tr class="hover:bg-gray-700 transition">
+                            <td class="px-6 py-3 font-medium text-gray-200">{{ c.name }}</td>
+                            <td class="px-6 py-3 text-gray-400 font-mono text-xs">{{ c.image }}</td>
+                            <td class="px-6 py-3">
+                                {% if c.status == 'running' %}
+                                <span class="inline-flex items-center gap-1 text-green-400 text-xs font-medium"><span class="w-2 h-2 bg-green-400 rounded-full"></span>Running</span>
+                                {% elif c.status == 'stopped' or c.status == 'exited' %}
+                                <span class="inline-flex items-center gap-1 text-red-400 text-xs font-medium"><span class="w-2 h-2 bg-red-400 rounded-full"></span>Stopped</span>
+                                {% elif c.status == 'starting' %}
+                                <span class="inline-flex items-center gap-1 text-yellow-400 text-xs font-medium"><span class="w-2 h-2 bg-yellow-400 rounded-full"></span>Starting</span>
+                                {% else %}
+                                <span class="text-gray-500 text-xs">{{ c.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-3 text-gray-400 font-mono text-xs">
+                                {% if c.ports and c.ports != "No public ports" %}
+                                    {{ c.ports | truncate(40) }}
+                                {% else %}
+                                    <span class="text-gray-600">—</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-3 text-gray-400 text-xs">
+                                {% if c.uptime %}
+                                    {{ c.uptime }}
+                                {% else %}
+                                    <span class="text-gray-600">—</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-3">
+                                <div class="flex items-center gap-1.5">
+                                    {% if c.status == 'stopped' or c.status == 'exited' %}
+                                    <form method="POST" action="/containers/{{ c.name }}/start" class="inline">
+                                        <input type="hidden" name="_csrf_token" value="{{ get_csrf_token(request) }}">
+                                        <button type="submit" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded transition">Iniciar</button>
+                                    </form>
+                                    {% endif %}
+                                    {% if c.status == 'running' %}
+                                    <form method="POST" action="/containers/{{ c.name }}/stop" class="inline">
+                                        <input type="hidden" name="_csrf_token" value="{{ get_csrf_token(request) }}">
+                                        <button type="submit" class="text-xs bg-red-600 hover:bg-red-500 text-white px-3 py-1 rounded transition" onclick="return confirm('¿Detener {{ c.name }}?')">Detener</button>
+                                    </form>
+                                    <form method="POST" action="/containers/{{ c.name }}/restart" class="inline">
+                                        <input type="hidden" name="_csrf_token" value="{{ get_csrf_token(request) }}">
+                                        <button type="submit" class="text-xs bg-yellow-600 hover:bg-yellow-500 text-white px-3 py-1 rounded transition" onclick="return confirm('¿Reiniciar {{ c.name }}?')">Reiniciar</button>
+                                    </form>
+                                    {% endif %}
+                                    <a href="/containers/{{ c.name }}/logs" class="text-xs bg-gray-600 hover:bg-gray-500 text-gray-200 px-3 py-1 rounded transition">Logs</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="p-6 text-center text-gray-500 text-sm">
+                No hay contenedores activos para este proyecto.
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <!-- Status Summary -->
+        {% set total_running = namespace(count=0) %}
+        {% set total_stopped = namespace(count=0) %}
+        {% for project in projects %}
+            {% for c in project.containers %}
+                {% if c.status == 'running' %}
+                    {% set total_running.count = total_running.count + 1 %}
+                {% elif c.status == 'stopped' or c.status == 'exited' %}
+                    {% set total_stopped.count = total_stopped.count + 1 %}
+                {% endif %}
+            {% endfor %}
+        {% endfor %}
+        <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
+            <div class="bg-gray-800 rounded-xl p-4 text-center border border-gray-700">
+                <div class="text-2xl font-bold text-green-400">{{ total_running.count }}</div>
+                <div class="text-xs text-gray-500 uppercase tracking-wider mt-1">Running</div>
+            </div>
+            <div class="bg-gray-800 rounded-xl p-4 text-center border border-gray-700">
+                <div class="text-2xl font-bold text-red-400">{{ total_stopped.count }}</div>
+                <div class="text-xs text-gray-500 uppercase tracking-wider mt-1">Stopped</div>
+            </div>
+        </div>
+    {% else %}
+    <div class="bg-gray-800 rounded-xl p-12 text-center border border-gray-700">
+        <svg class="w-16 h-16 mx-auto text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+        </svg>
+        <h3 class="mt-4 text-lg font-medium text-gray-400">No hay contenedores</h3>
+        <p class="mt-2 text-sm text-gray-500">Aún no se han desplegado servicios en este entorno.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function getCsrfToken() {
+    var input = document.querySelector('input[name="_csrf_token"]');
+    return input ? input.value : '';
+}
+function showToast(message, type) {
+    var container = document.getElementById('toast-container');
+    container.style.display = 'flex';
+    var toast = document.createElement('div');
+    var bg = type === 'success' ? 'bg-emerald-700' : type === 'error' ? 'bg-red-700' : 'bg-gray-700';
+    toast.className = bg + ' text-white px-4 py-3 rounded-lg shadow-lg text-sm transition-all duration-300';
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(function() {
+        toast.style.opacity = '0';
+        setTimeout(function() { toast.remove(); if (container.children.length === 0) container.style.display = 'none'; }, 300);
+    }, 4000);
+}
+console.log('🐛 Debug: buscando botones project-btn...');
+var btns = document.querySelectorAll('.project-btn-start, .project-btn-stop, .project-btn-restart');
+console.log('🐛 Botones encontrados:', btns.length);
+btns.forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+        console.log('🐛 Click en botón:', this.dataset.project, this.dataset.action);
+        var project = this.dataset.project;
+        var action = this.dataset.action;
+        if (!project || !action) { console.error('🐛 ERROR: data-project o data-action faltante'); return; }
+        var names = { start: 'Iniciar', stop: 'Detener', restart: 'Reiniciar' };
+        if (!confirm('¿' + names[action] + ' todos los contenedores de ' + project + '?')) {
+            console.log('🐛 Usuario canceló');
+            return;
+        }
+        console.log('🐛 Usuario confirmó, ejecutando fetch...');
+        var actionsDiv = this.closest('.project-actions');
+        if (!actionsDiv) { console.error('🐛 ERROR: .project-actions no encontrado'); return; }
+        var spinner = actionsDiv.querySelector('.loading-spinner');
+        var buttons = actionsDiv.querySelectorAll('button');
+        buttons.forEach(function(b) { b.disabled = true; });
+        if (spinner) {
+            spinner.style.display = 'inline';
+            spinner.textContent = '⏳ ' + names[action] + ' ' + project + '...';
+        } else {
+            console.error('🐛 ERROR: loading-spinner no encontrado');
+        }
+        var csrf = getCsrfToken();
+        console.log('🐛 CSRF token:', csrf ? csrf.substring(0,10)+'...' : 'VACÍO');
+        var url = '/projects/' + encodeURIComponent(project) + '/' + action;
+        console.log('🐛 Fetch URL:', url);
+        fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': csrf },
+            credentials: 'same-origin',
+            body: '_csrf_token=' + encodeURIComponent(csrf)
+        }).then(function(resp) {
+            console.log('🐛 Respuesta:', resp.status, resp.redirected);
+            if (resp.redirected || resp.ok) {
+                showToast('✅ ' + names[action] + ' ' + project + ' completado', 'success');
+                setTimeout(function() { window.location.reload(); }, 1500);
+            } else {
+                resp.json().then(function(data) {
+                    console.error('🐛 Error respuesta:', data);
+                    throw new Error(data.detail || 'Error ' + resp.status);
+                });
+            }
+        }).catch(function(err) {
+            console.error('🐛 Fetch error:', err.message);
+            showToast('❌ Error: ' + err.message, 'error');
+            buttons.forEach(function(b) { b.disabled = false; });
+            if (spinner) spinner.style.display = 'none';
+        });
+    });
+});
+(function() {
+    {% if projects %}
+    setTimeout(function() {
+        fetch('/dashboard', { method: 'GET', headers: { 'Accept': 'text/html' } })
+        .then(function(resp) { if (resp.ok && !document.hidden) window.location.reload(); })
+        .catch(function() {});
+    }, 30000);
+    {% endif %}
+})();
+</script>
+{% endblock %}

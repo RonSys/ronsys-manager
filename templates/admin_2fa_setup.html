@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+
+{% block title %} — 🔐 2FA{% endblock %}
+
+{% block content %}
+{% set active_page = 'admin_2fa' %}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    {# ─── Header ─────────────────────────────────────────────── #}
+    <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-100">🔐 Autenticación de Dos Factores</h1>
+            <p class="text-sm text-gray-400 mt-1">
+                Refuerza la seguridad de tu cuenta con autenticación TOTP.
+            </p>
+        </div>
+        <div class="flex items-center gap-3">
+            <a href="/admin" class="text-sm bg-gray-700 hover:bg-gray-600 text-gray-200 px-4 py-2 rounded-lg transition border border-gray-600">
+                ← Volver a Admin
+            </a>
+        </div>
+    </div>
+
+    {# ─── Flash Messages ─────────────────────────────────────── #}
+    {% if message %}
+    <div class="bg-emerald-900/50 text-emerald-300 px-4 py-3 rounded-lg border border-emerald-700 mb-6 text-sm flex items-center gap-2">
+        <span>✅</span>
+        <span>{{ message }}</span>
+    </div>
+    {% endif %}
+
+    {% if error %}
+    <div class="bg-red-900/50 text-red-300 px-4 py-3 rounded-lg border border-red-700 mb-6 text-sm flex items-center gap-2">
+        <span>❌</span>
+        <span>{{ error }}</span>
+    </div>
+    {% endif %}
+
+    {# ════════════════════════════════════════ #}
+    {# STATE: 2FA ya activo → opción desactivar #}
+    {# ════════════════════════════════════════ #}
+    {% if twofa_active %}
+    <section class="mb-10">
+        <div class="bg-gray-800 rounded-xl border border-gray-700 p-6">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-emerald-900/50 text-emerald-400 border border-emerald-700">
+                    🟢
+                </span>
+                <div>
+                    <h2 class="text-lg font-semibold text-gray-200">2FA está activo</h2>
+                    <p class="text-sm text-gray-400">Tu cuenta está protegida con autenticación de dos factores.</p>
+                </div>
+            </div>
+            <form method="POST" action="/admin/2fa/disable" class="inline"
+                  onsubmit="return confirm('¿Desactivar 2FA? Esto reducirá la seguridad de tu cuenta.')">
+                <input type="hidden" name="_csrf_token" value="{{ get_csrf_token(request) }}">
+                <button type="submit" class="bg-red-700 hover:bg-red-600 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition border border-red-600 shadow-lg shadow-red-900/30">
+                    Desactivar 2FA
+                </button>
+            </form>
+        </div>
+    </section>
+    {% endif %}
+
+    {# ════════════════════════════════════════ #}
+    {# STEP 1: Generar QR TOTP                  #}
+    {# ════════════════════════════════════════ #}
+    {% if step == 1 or not step and not twofa_active %}
+    <section class="mb-10">
+        <div class="bg-gray-800 rounded-xl border border-gray-700 p-6">
+            <div class="flex items-center gap-3 mb-6">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-emerald-900/50 text-emerald-400 border border-emerald-700 text-sm font-bold">1</span>
+                <h2 class="text-lg font-semibold text-gray-200">Escanea el código QR</h2>
+            </div>
+
+            <div class="flex flex-col lg:flex-row items-start gap-8">
+                {# QR Code #}
+                <div class="flex-shrink-0">
+                    {% if qr_uri %}
+                    <div class="bg-white rounded-xl p-4 inline-block shadow-lg">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?data={{ qr_uri | urlencode }}&size=300x300"
+                             alt="Código QR para 2FA"
+                             class="w-72 h-72">
+                    </div>
+                    {% else %}
+                    <div class="bg-gray-900 rounded-xl border border-gray-600 w-72 h-72 flex items-center justify-center">
+                        <form method="POST" action="/admin/2fa/setup/generate">
+                            <input type="hidden" name="_csrf_token" value="{{ get_csrf_token(request) }}">
+                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-3 rounded-lg text-sm font-medium transition shadow-lg shadow-emerald-900/30">
+                                Generar QR
+                            </button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {# Instructions & Secret #}
+                <div class="space-y-4 flex-1">
+                    <div>
+                        <h3 class="text-sm font-medium text-gray-300 mb-2">Instrucciones:</h3>
+                        <ol class="list-decimal list-inside text-sm text-gray-400 space-y-2">
+                            <li>Abre <strong class="text-gray-200">Google Authenticator</strong>, <strong class="text-gray-200">Authy</strong> o <strong class="text-gray-200">Bitwarden</strong></li>
+                            <li>Toca "Agregar cuenta" y selecciona "Escanear código QR"</li>
+                            <li>Apunta la cámara al código QR de la izquierda</li>
+                            <li>Si no puedes escanear, usa el secreto manual a continuación</li>
+                        </ol>
+                    </div>
+
+                    {% if totp_secret %}
+                    <div>
+                        <h3 class="text-sm font-medium text-gray-300 mb-2">O configura manualmente:</h3>
+                        <div class="bg-gray-900 rounded-lg border border-gray-600 p-3">
+                            <p class="text-xs text-gray-500 mb-1">Secreto TOTP:</p>
+                            <code class="text-emerald-400 text-sm font-mono break-all select-all">{{ totp_secret }}</code>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1">Copia este secreto en tu app de autenticación como "clave manual".</p>
+                    </div>
+                    {% endif %}
+
+                    {% if qr_uri %}
+                    <div class="pt-4">
+                        <a href="#step2"
+                           class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition shadow-lg shadow-emerald-900/30">
+                            Ya escaneé el código
+                            <span>→</span>
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    {# ════════════════════════════════════════ #}
+    {# STEP 2: Verificar código                  #}
+    {# ════════════════════════════════════════ #}
+    {% if step == 2 or (qr_uri and not twofa_active) %}
+    <section class="mb-10" id="step2">
+        <div class="bg-gray-800 rounded-xl border border-gray-700 p-6">
+            <div class="flex items-center gap-3 mb-6">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-emerald-900/50 text-emerald-400 border border-emerald-700 text-sm font-bold">2</span>
+                <h2 class="text-lg font-semibold text-gray-200">Verifica el código</h2>
+            </div>
+
+            <p class="text-sm text-gray-400 mb-4">
+                Ingresa el código de 6 dígitos que aparece en tu aplicación de autenticación para verificar que la configuración es correcta.
+            </p>
+
+            <form method="POST" action="/admin/2fa/setup/verify" class="max-w-md space-y-4">
+                <input type="hidden" name="_csrf_token" value="{{ get_csrf_token(request) }}">
+
+                <div>
+                    <label for="totp_code" class="block text-sm font-medium text-gray-300 mb-2">
+                        Código de 6 dígitos
+                    </label>
+                    <input type="text" id="totp_code" name="totp_code" required
+                           autocomplete="one-time-code"
+                           inputmode="numeric"
+                           pattern="[0-9]{6}"
+                           maxlength="6"
+                           placeholder="000000"
+                           class="w-full max-w-[200px] px-4 py-3 bg-gray-900 border border-gray-600 rounded-lg text-2xl text-center text-gray-200 font-mono tracking-widest placeholder-gray-600 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                </div>
+
+                <div>
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition shadow-lg shadow-emerald-900/30">
+                        Verificar y activar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+    {% endif %}
+
+    {# ════════════════════════════════════════ #}
+    {# STEP 3: Recovery Codes                    #}
+    {# ════════════════════════════════════════ #}
+    {% if step == 3 %}
+    <section class="mb-10">
+        <div class="bg-gray-800 rounded-xl border border-gray-700 p-6">
+            <div class="flex items-center gap-3 mb-6">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-amber-900/50 text-amber-400 border border-amber-700 text-sm font-bold">3</span>
+                <h2 class="text-lg font-semibold text-gray-200">Códigos de recuperación</h2>
+            </div>
+
+            <div class="bg-red-900/30 border border-red-800 rounded-lg p-4 mb-6 flex items-start gap-3">
+                <span class="text-red-400 text-lg flex-shrink-0">⚠️</span>
+                <div>
+                    <p class="text-sm text-red-300 font-medium">Guarda estos códigos en un lugar seguro. No se mostrarán de nuevo.</p>
+                    <p class="text-xs text-red-400 mt-1">Cada código solo puede usarse una vez. Si pierdes tu autenticador y estos códigos, perderás el acceso a tu cuenta.</p>
+                </div>
+            </div>
+
+            {% if recovery_codes %}
+            <div class="bg-gray-900 rounded-xl border border-gray-600 p-6 mb-6">
+                <p class="text-xs text-gray-500 mb-3 uppercase tracking-wider font-medium">Tus códigos de recuperación:</p>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {% for code in recovery_codes %}
+                    <div class="bg-gray-800 rounded-lg border border-gray-700 px-4 py-3 text-center">
+                        <code class="text-emerald-400 text-sm font-mono tracking-wider select-all">{{ code }}</code>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <form method="POST" action="/admin/2fa/setup/confirm" class="space-y-4">
+                <input type="hidden" name="_csrf_token" value="{{ get_csrf_token(request) }}">
+
+                <label class="flex items-start gap-3 cursor-pointer">
+                    <input type="checkbox" name="codes_saved" required
+                           class="mt-1 w-4 h-4 rounded border-gray-600 bg-gray-900 text-emerald-500 focus:ring-emerald-500 focus:ring-2 transition">
+                    <span class="text-sm text-gray-300">
+                        He guardado mis códigos de recuperación en un lugar seguro
+                    </span>
+                </label>
+
+                <div>
+                    <button type="submit"
+                            class="bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition shadow-lg shadow-emerald-900/30">
+                        Confirmar y continuar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+    {% endif %}
+
+    {# ════════════════════════════════════════ #}
+    {# STATE: 2FA completamente configurado     #}
+    {# ════════════════════════════════════════ #}
+    {% if step == 'complete' %}
+    <section class="mb-10">
+        <div class="bg-emerald-900/30 border border-emerald-800 rounded-xl p-8 text-center">
+            <div class="text-5xl mb-4">🎉</div>
+            <h2 class="text-2xl font-bold text-emerald-300 mb-2">¡2FA activado correctamente!</h2>
+            <p class="text-sm text-emerald-400 mb-6">
+                Tu cuenta ahora está protegida con autenticación de dos factores.
+                En cada inicio de sesión se te pedirá un código TOTP después de tu contraseña.
+            </p>
+            <a href="/admin" class="inline-block bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition shadow-lg shadow-emerald-900/30">
+                ← Volver al panel
+            </a>
+        </div>
+    </section>
+    {% endif %}
+
+    {# ════════════════════════════════════════ #}
+    {# Help Section                              #}
+    {# ════════════════════════════════════════ #}
+    <section class="mb-10">
+        <h2 class="text-lg font-semibold text-gray-200 flex items-center gap-2 mb-4">
+            <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            ¿Qué es 2FA?
+        </h2>
+
+        <div class="bg-gray-800 rounded-xl border border-gray-700 p-6 space-y-4">
+            <div class="flex items-start gap-3">
+                <span class="text-emerald-400 mt-0.5">🔑</span>
+                <div>
+                    <p class="text-sm text-gray-300">
+                        <strong class="text-gray-200">Autenticación de dos factores (2FA)</strong> agrega una capa extra de seguridad.
+                        Incluso si alguien obtiene tu contraseña, necesitará el código TOTP de tu dispositivo para acceder.
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-start gap-3">
+                <span class="text-blue-400 mt-0.5">📱</span>
+                <div>
+                    <p class="text-sm text-gray-400">
+                        <strong class="text-gray-200">Apps compatibles:</strong>
+                        Google Authenticator, Authy, Bitwarden, Microsoft Authenticator, 1Password, y cualquier app TOTP estándar.
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-start gap-3">
+                <span class="text-yellow-400 mt-0.5">🆘</span>
+                <div>
+                    <p class="text-sm text-gray-400">
+                        <strong class="text-gray-200">¿Perdiste el acceso?</strong>
+                        Usa uno de tus códigos de recuperación en la pantalla de login. Si también los perdiste,
+                        contacta al administrador del sistema para desactivar 2FA manualmente.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<style>
+/* ─── Code selection ───────────────────────── */
+.select-all {
+    user-select: all;
+    -webkit-user-select: all;
+    -moz-user-select: all;
+    -ms-user-select: all;
+}
+
+/* ─── Number input cleanup ─────────────────── */
+input[type="text"][inputmode="numeric"]::-webkit-outer-spin-button,
+input[type="text"][inputmode="numeric"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* ─── Responsive adjustments ───────────────── */
+@media (max-width: 768px) {
+    .grid-cols-2.sm\:grid-cols-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .grid-cols-2.sm\:grid-cols-4 {
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,216 @@
+{
+  "business": {
+    "name": "Cevichería El Segoviano",
+    "slogan": "La tradición del mar peruano",
+    "founding_year": "2026"
+  },
+  "contact": {
+    "address": "[Ingresa la dirección del local]",
+    "city": "Lima, Perú",
+    "phones": [
+      "+51 999 999 999"
+    ],
+    "email": "contacto@cevicheriaelsegoviano.com",
+    "whatsapp_message": "Quiero hacer un pedido"
+  },
+  "hours": {
+    "weekdays": "12:00 pm — 10:00 pm",
+    "weekend": "12:00 pm — 6:00 pm"
+  },
+  "social": {
+    "instagram": "https://www.instagram.com/elsegovianocevicheria",
+    "facebook": "https://www.facebook.com/cevicheriaelsegoviano",
+    "tiktok": "https://www.tiktok.com/@elsegovianocevicheria"
+  },
+  "inauguration": {
+    "date": "2026-06-07T12:00:00-05:00",
+    "title": "🎉 Gran Inauguración",
+    "message": "Promociones especiales, degustaciones y regalos para los primeros asistentes. ¡No te lo pierdas!",
+    "enabled": true
+  },
+  "gallery": {
+    "items": [
+      {
+        "title": "Ceviche Clásico",
+        "icon": "🐟",
+        "image": ""
+      },
+      {
+        "title": "Jalea Mixta",
+        "icon": "🐟",
+        "image": ""
+      },
+      {
+        "title": "Parihuela",
+        "icon": "🐟",
+        "image": ""
+      },
+      {
+        "title": "Ceviche Mixto",
+        "icon": "🐟",
+        "image": ""
+      },
+      {
+        "title": "Nuestro Local",
+        "icon": "🐟",
+        "image": ""
+      },
+      {
+        "title": "Nuestro Equipo",
+        "icon": "🐟",
+        "image": ""
+      }
+    ]
+  },
+  "menu": {
+    "categories": [
+      {
+        "name": "🥇 Ceviches",
+        "items": [
+          {
+            "name": "Ceviche Clásico",
+            "price": "S/35.00",
+            "desc": "Pescado fresco marinado en limón, cebolla roja, ají limo, camote y canchita",
+            "badge": "⭐ Recomendado",
+            "badge_class": ""
+          },
+          {
+            "name": "Ceviche Mixto",
+            "price": "S/42.00",
+            "desc": "Pescado, pulpo, conchas negras y calamares en leche de tigre",
+            "badge": "🔥 Más pedido",
+            "badge_class": ""
+          },
+          {
+            "name": "Leche de Tigre",
+            "price": "S/28.00",
+            "desc": "Nuestra leche de tigre tradicional con trozos de pescado, cebolla y apio",
+            "badge": "",
+            "badge_class": ""
+          }
+        ]
+      },
+      {
+        "name": "🍳 Jaleas & Sudados",
+        "items": [
+          {
+            "name": "Jalea Mixta",
+            "price": "S/48.00",
+            "desc": "Pescado, calamares y langostinos fritos, acompañados de zarza criolla y yuca",
+            "badge": "✨ Especialidad",
+            "badge_class": ""
+          },
+          {
+            "name": "Sudado de Pescado",
+            "price": "S/38.00",
+            "desc": "Pescado fresco cocido al vapor con cebolla, tomate, ají amarillo y culantro",
+            "badge": "",
+            "badge_class": ""
+          },
+          {
+            "name": "Parihuela",
+            "price": "S/45.00",
+            "desc": "Sopa de mariscos con pescado, pulpo, conchas, langostinos y calamares",
+            "badge": "🔥 Más pedido",
+            "badge_class": ""
+          }
+        ]
+      },
+      {
+        "name": "🥤 Bebidas",
+        "items": [
+          {
+            "name": "Chicha Morada 1L",
+            "price": "S/12.00",
+            "desc": "Chicha morada tradicional preparada con piña, canela y clavo de olor",
+            "badge": "",
+            "badge_class": ""
+          },
+          {
+            "name": "Maracuyá Sour",
+            "price": "S/16.00",
+            "desc": "Cóctel refrescante de maracuyá con pisco",
+            "badge": "",
+            "badge_class": ""
+          }
+        ]
+      }
+    ]
+  },
+  "campaigns": {
+    "enabled": true,
+    "items": [
+      {
+        "id": "",
+        "name": "⚽ ⚽ ⚽ Fase de Grupos",
+        "active": true,
+        "start_date": "2026-05-29T03:29:00-05:00",
+        "end_date": "2026-06-26T23:59:00-05:00",
+        "title": "🏆 ¡Vive el Mundial en El Segoviano!",
+        "message": "S/10 de descuento en todas nuestras jaleas. ¡Ven con tu barra a celebrar!",
+        "promo": "🔥 S/10 OFF en Jaleas",
+        "button_text": "📱 Pide ahora",
+        "button_url": "#",
+        "bg_color": "linear-gradient(135deg, #dc2626, #991b1b)",
+        "icon": "⚽"
+      },
+      {
+        "id": "",
+        "name": "🥤 🥤 ⚽ Octavos de Final",
+        "active": false,
+        "start_date": "2026-06-29T00:00:00-05:00",
+        "end_date": "2026-07-03T23:59:00-05:00",
+        "title": "⚽ ¡Octavos de Final!",
+        "message": "Por cada ceviche clásico, llévate un Maracuyá Sour de regalo.",
+        "promo": "🥤 Maracuyá Sour GRATIS",
+        "button_text": "📱 Aprovechar oferta",
+        "button_url": "#",
+        "bg_color": "linear-gradient(135deg, #1d4ed8, #1e40af)",
+        "icon": "🥤"
+      },
+      {
+        "id": "",
+        "name": "🎉 🎉 ⚽ Cuartos de Final",
+        "active": false,
+        "start_date": "2026-07-05T00:00:00-05:00",
+        "end_date": "2026-07-10T23:59:00-05:00",
+        "title": "🏟️ ¡Cuartos de Final!",
+        "message": "2x1 en parihuelas para ver los partidos con tu pareja.",
+        "promo": "🎉 2x1 en Parihuelas",
+        "button_text": "📱 Reclamar 2x1",
+        "button_url": "#",
+        "bg_color": "linear-gradient(135deg, #059669, #047857)",
+        "icon": "🎉"
+      },
+      {
+        "id": "",
+        "name": "🔖 🔖 ⚽ Semifinal",
+        "active": false,
+        "start_date": "2026-07-12T00:00:00-05:00",
+        "end_date": "2026-07-15T23:59:00-05:00",
+        "title": "🔥 ¡Semifinal!",
+        "message": "15% de descuento en toda la carta.",
+        "promo": "🔖 15% OFF en todo",
+        "button_text": "📱 Pide con descuento",
+        "button_url": "#",
+        "bg_color": "linear-gradient(135deg, #7c3aed, #6d28d9)",
+        "icon": "🔖"
+      },
+      {
+        "id": "",
+        "name": "🥂 🥂 🏆 La Gran Final",
+        "active": false,
+        "start_date": "2026-07-17T00:00:00-05:00",
+        "end_date": "2026-07-19T23:59:00-05:00",
+        "title": "🏆 ¡LA GRAN FINAL!",
+        "message": "Champaña de cortesía por persona + pantalla gigante.",
+        "promo": "🥂 Champaña de cortesía",
+        "button_text": "📱 Reserva tu mesa",
+        "button_url": "#",
+        "bg_color": "linear-gradient(135deg, #f59e0b, #d97706)",
+        "icon": "🥂"
+      }
+    ],
+    "custom_campaigns": []
+  }
+}

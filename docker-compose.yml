@@ -1,0 +1,68 @@
+services:
+  nginx:
+    image: nginx:alpine
+    restart: always
+    network_mode: host
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - /home/rony/docker/IaaS-RonSys/apps/web/dist:/home/rony/docker/IaaS-RonSys/apps/web/dist:ro
+      - /home/rony/docker/pagina_web/mvp:/home/rony/docker/pagina_web/mvp:ro
+      - /home/rony/docker/pagina_web/admin:/home/rony/docker/pagina_web/admin:ro
+      - /home/rony/docker/gestion-examenes:/home/rony/docker/gestion-examenes:ro
+      - ./nginx/html:/usr/share/nginx/html:ro
+
+  postgres-auth:
+    image: postgres:16-alpine
+    restart: always
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: manager
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: manager
+    volumes:
+      - postgres_auth_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5433:5432"  # Solo localhost — no expuesto al exterior
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U manager -d manager"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ronsys-net
+
+  manager:
+    build: .
+    restart: always
+    ports:
+      - "5000:8000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://manager:${POSTGRES_PASSWORD}@postgres-auth:5432/manager
+      JWT_ALGORITHM: HS256
+      JWT_EXPIRATION_HOURS: 2
+      # JWT_SECRET se lee desde /run/secrets/jwt_secret (ver auth.py)
+    secrets:
+      - jwt_secret
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /home/rony/docker:/home/rony/docker:rw
+    depends_on:
+      postgres-auth:
+        condition: service_healthy
+    networks:
+      - ronsys-net
+
+volumes:
+  postgres_auth_data:
+
+networks:
+  ronsys-net:
+    external: true
+
+secrets:
+  jwt_secret:
+    file: /home/rony/docker/manager/no-git/secrets/jwt_secret.txt

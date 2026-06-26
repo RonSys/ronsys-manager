@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel Admin — Cevichería El Segoviano</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:#0f172a;color:#e2e8f0;padding:2rem}
+.admin-header{max-width:1000px;margin:0 auto 2rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.admin-header h1{font-size:1.5rem;font-weight:700;color:#fbbf24}
+.admin-header h1 small{display:block;font-size:.8rem;font-weight:400;color:#64748b}
+.admin-header .btn-preview{background:#1e293b;color:#94a3b8;text-decoration:none;padding:.5rem 1rem;border-radius:8px;font-size:.85rem;border:1px solid #334155;transition:all .3s}
+.admin-header .btn-preview:hover{background:#334155;color:#fff}
+.save-status{padding:.8rem 1rem;border-radius:8px;margin-bottom:1.5rem;font-size:.9rem;font-weight:600;display:none;max-width:1000px;margin-left:auto;margin-right:auto}
+.save-status.success{display:block;background:#065f46;color:#6ee7b7;border:1px solid #059669}
+.save-status.error{display:block;background:#7f1d1d;color:#fca5a5;border:1px solid #dc2626}
+.save-status.loading{display:block;background:#1e3a5f;color:#93c5fd;border:1px solid #3b82f6}
+.tabs{display:flex;gap:.5rem;margin-bottom:2rem;flex-wrap:wrap;max-width:1000px;margin-left:auto;margin-right:auto}
+.tab-btn{background:#1e293b;border:1px solid #334155;color:#94a3b8;padding:.7rem 1.3rem;border-radius:8px;cursor:pointer;font-weight:500;font-size:.85rem;transition:all .3s}
+.tab-btn:hover{background:#334155;color:#e2e8f0}
+.tab-btn.active{background:#0c4a6e;border-color:#0284c7;color:#fff}
+.tab-content{display:none;max-width:1000px;margin:0 auto}
+.tab-content.active{display:block}
+.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:1.5rem;margin-bottom:1.5rem}
+.card h2{font-size:1.1rem;font-weight:600;color:#f1f5f9;margin-bottom:1rem;padding-bottom:.7rem;border-bottom:1px solid #334155}
+.card h2 .count{font-size:.8rem;color:#64748b;font-weight:400}
+.form-group{margin-bottom:1.2rem}
+.form-group label{display:block;font-size:.8rem;font-weight:600;color:#94a3b8;margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.5px}
+.form-group input,.form-group textarea,.form-group select{width:100%;background:#0f172a;border:1px solid #334155;border-radius:8px;padding:.7rem .9rem;color:#e2e8f0;font-size:.9rem;font-family:'Inter',sans-serif;transition:border-color .3s}
+.form-group input:focus,.form-group textarea:focus{border-color:#0284c7;outline:none}
+.form-group textarea{resize:vertical;min-height:60px}
+.form-group .hint{font-size:.75rem;color:#64748b;margin-top:.3rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+.phone-list{display:flex;flex-direction:column;gap:.5rem}
+.phone-item{display:flex;gap:.5rem;align-items:center}
+.phone-item input{flex:1}
+.phone-item .btn-remove{background:#7f1d1d;color:#fca5a5;border:1px solid #dc2626;border-radius:6px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.9rem;transition:all .3s}
+.phone-item .btn-remove:hover{background:#991b1b}
+.btn-add{background:#0f172a;color:#3b82f6;border:1px dashed #3b82f6;border-radius:8px;padding:.5rem 1rem;cursor:pointer;font-size:.8rem;transition:all .3s;margin-top:.3rem}
+.btn-add:hover{background:#1e3a5f}
+.gallery-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}
+.gallery-item{background:#0f172a;border:1px solid #334155;border-radius:8px;padding:1rem;text-align:center}
+.gallery-item .preview{width:100%;height:120px;background:linear-gradient(135deg,#e0f2fe,#bae6fd);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:2.5rem;margin-bottom:.5rem;overflow:hidden}
+.gallery-item .preview img{width:100%;height:100%;object-fit:cover}
+.gallery-item input{width:100%;background:#0f172a;border:1px solid #334155;border-radius:6px;padding:.5rem;color:#e2e8f0;font-size:.8rem;text-align:center;margin-top:.3rem}
+.gallery-item .upload-btn{background:#0284c7;color:#fff;border:none;border-radius:6px;padding:.4rem 1rem;font-size:.75rem;cursor:pointer;margin-top:.3rem;transition:background .3s}
+.gallery-item .upload-btn:hover{background:#0369a1}
+.gallery-item .file-input{display:none}
+.social-row{display:flex;align-items:center;gap:.8rem;padding:.5rem 0}
+.social-row .icon{font-size:1.5rem;min-width:36px;text-align:center}
+.social-row input{flex:1;background:#0f172a;border:1px solid #334155;border-radius:8px;padding:.6rem .8rem;color:#e2e8f0;font-size:.85rem}
+.actions{max-width:1000px;margin:2rem auto 0;display:flex;gap:1rem;justify-content:flex-end}
+.btn-save{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#0a1628;border:none;padding:.9rem 2.5rem;border-radius:10px;font-weight:700;font-size:.95rem;cursor:pointer;transition:all .3s}
+.btn-save:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(251,191,36,.3)}
+.btn-reset{background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:.9rem 1.5rem;border-radius:10px;font-weight:500;font-size:.9rem;cursor:pointer;transition:all .3s}
+.btn-reset:hover{background:#334155;color:#e2e8f0}
+.password-screen{max-width:400px;margin:5rem auto;text-align:center}
+.password-screen h2{color:#fbbf24;margin-bottom:1.5rem}
+.password-screen input{width:100%;background:#0f172a;border:1px solid #334155;border-radius:8px;padding:.8rem;color:#e2e8f0;font-size:1rem;text-align:center;margin-bottom:1rem}
+.password-screen input:focus{border-color:#0284c7;outline:none}
+.password-screen button{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#0a1628;border:none;padding:.8rem 2rem;border-radius:8px;font-weight:700;cursor:pointer}
+@media(max-width:640px){
+  body{padding:1rem}
+  .form-row{grid-template-columns:1fr}
+  .form-row-3{grid-template-columns:1fr}
+  .tabs{gap:.3rem}
+  .tab-btn{font-size:.75rem;padding:.5rem .8rem}
+}
+</style>
+</head>
+<body>
+
+<div id="passwordScreen" class="password-screen">
+  <h2>🔐 Panel Admin</h2>
+  <p style="color:#94a3b8;margin-bottom:1rem;font-size:.9rem">Ingresa la contraseña de administrador</p>
+  <input type="password" id="adminPass" placeholder="Contraseña" onkeydown="if(event.key==='Enter')checkPass()">
+  <button onclick="checkPass()">Ingresar</button>
+  <p style="color:#64748b;font-size:.75rem;margin-top:1rem">Default: segoviano2026</p>
+</div>
+
+<div id="adminPanel" style="display:none">
+  <div class="admin-header">
+    <div>
+      <h1>⚙️ Panel Admin <small>Cevichería El Segoviano</small></h1>
+    </div>
+    <a href="https://cevicheriaelsegoviano.ronsyserp.com" class="btn-preview" target="_blank">👀 Ver sitio web</a>
+  </div>
+
+  <div id="saveStatus" class="save-status"></div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('contacto',this)">📞 Contacto</button>
+    <button class="tab-btn" onclick="switchTab('social',this)">📱 Redes</button>
+    <button class="tab-btn" onclick="switchTab('galeria',this)">📸 Galería</button>
+    <button class="tab-btn" onclick="switchTab('inauguracion',this)">🎉 Inauguración</button>
+    <button class="tab-btn" onclick="switchTab('menu',this)">🍽️ Carta</button>
+    <button class="tab-btn" onclick="switchTab('campaigns',this)">🏆 Campañas</button>
+  </div>
+
+  <!-- ===== TAB: CONTACTO ===== -->
+  <div id="tab-contacto" class="tab-content active">
+    <div class="card">
+      <h2>📍 Dirección</h2>
+      <div class="form-group">
+        <label>Dirección del local</label>
+        <input type="text" id="address" placeholder="Ej: Av. La Marina 1234, San Miguel">
+        <div class="hint">Dirección completa que verán los clientes</div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Ciudad</label>
+          <input type="text" id="city" value="Lima, Perú">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="email" placeholder="contacto@cevicheriaelsegoviano.com">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📞 Teléfonos (WhatsApp) <span class="count">— Puedes tener varios</span></h2>
+      <div id="phoneList" class="phone-list"></div>
+      <button class="btn-add" onclick="addPhone('')">+ Agregar otro teléfono</button>
+      <div class="form-group" style="margin-top:1rem">
+        <label>Mensaje predeterminado de WhatsApp</label>
+        <input type="text" id="whatsappMsg" value="Quiero hacer un pedido">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🕐 Horarios</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Lunes — Sábado</label>
+          <input type="text" id="hoursWeek" value="12:00 pm — 10:00 pm">
+        </div>
+        <div class="form-group">
+          <label>Domingo</label>
+          <input type="text" id="hoursWeekend" value="12:00 pm — 6:00 pm">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TAB: REDES ===== -->
+  <div id="tab-social" class="tab-content">
+    <div class="card">
+      <h2>📱 Redes Sociales</h2>
+      <div class="social-row"><span class="icon">📸</span> <input type="url" id="socialIg" placeholder="https://www.instagram.com/tu_cuenta"></div>
+      <div class="social-row"><span class="icon">👍</span> <input type="url" id="socialFb" placeholder="https://www.facebook.com/tu_pagina"></div>
+      <div class="social-row"><span class="icon">🎵</span> <input type="url" id="socialTt" placeholder="https://www.tiktok.com/@tu_cuenta"></div>
+    </div>
+  </div>
+
+  <!-- ===== TAB: GALERÍA ===== -->
+  <div id="tab-galeria" class="tab-content">
+    <div class="card">
+      <h2>📸 Galería de imágenes</h2>
+      <p style="color:#64748b;font-size:.85rem;margin-bottom:1rem">Sube fotos reales de tus platos y del local. Formatos: JPG, PNG — Máx: 5MB c/u</p>
+      <div id="galleryList" class="gallery-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== TAB: INAUGURACIÓN ===== -->
+  <div id="tab-inauguracion" class="tab-content">
+    <div class="card">
+      <h2>🎉 Modal de Inauguración</h2>
+      <div class="form-group">
+        <label>¿Mostrar modal de inauguración?</label>
+        <select id="inaugEnabled">
+          <option value="true">Sí, mostrar el modal</option>
+          <option value="false">No, ocultarlo (sitio ya abierto)</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Fecha y hora</label>
+          <input type="datetime-local" id="inaugDate">
+          <div class="hint">Hora de Lima, Perú (UTC-5)</div>
+        </div>
+        <div class="form-group">
+          <label>Título del evento</label>
+          <input type="text" id="inaugTitle" value="🎉 Gran Inauguración">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Mensaje de sorpresas</label>
+        <textarea id="inaugMessage" rows="2">Promociones especiales, degustaciones y regalos para los primeros asistentes. ¡No te lo pierdas!</textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TAB: CARTA ===== -->
+  <div id="tab-menu" class="tab-content">
+    <div class="card">
+      <h2>🍽️ Carta / Menú</h2>
+      <p style="color:#64748b;font-size:.85rem;margin-bottom:1rem">Edita los platos, precios y descripciones directamente</p>
+      <div id="menuEditor"></div>
+    </div>
+  </div>
+
+  <!-- ===== TAB: CAMPAÑAS ===== -->
+  <div id="tab-campaigns" class="tab-content">
+    <div class="card">
+      <h2>🏆 Campañas Mundialistas</h2>
+      <p style="color:#64748b;font-size:.85rem;margin-bottom:1rem">Activa o desactiva campañas. Las activas dentro de su rango de fechas se mostrarán automáticamente en la web.</p>
+      <div class="form-group">
+        <label>Sistema de campañas</label>
+        <select id="campEnabled">
+          <option value="true">✅ Activado — Mostrar campañas</option>
+          <option value="false">❌ Desactivado — No mostrar nada</option>
+        </select>
+      </div>
+      <div id="campaignsList"></div>
+      <button class="btn-add" onclick="addCustomCampaign()">+ Crear campaña personalizada</button>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn-reset" onclick="loadConfig()">↻ Recargar</button>
+    <button class="btn-save" onclick="saveConfig()">💾 Guardar cambios</button>
+  </div>
+</div>
+
+<script>
+var API = '/admin/api';
+var AUTH = '';
+
+// ─── HELPERS ───
+function esc(str) {
+  if (typeof str !== 'string') return '';
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function escAttr(str) {
+  if (typeof str !== 'string') return '';
+  return str.replace(/"/g, '&quot;').replace(/&/g, '&amp;');
+}
+
+function dts(v) {
+  // datetime-local value from ISO or datetime string
+  if (!v || typeof v !== 'string') return '';
+  // if it contains T, truncate to 16 chars
+  if (v.indexOf('T') >= 0) return v.slice(0, 16);
+  return v;
+}
+
+// ─── AUTH ───
+function checkPass() {
+  var p = document.getElementById('adminPass').value;
+  if (p !== 'segoviano2026') {
+    showStatus('❌ Contraseña incorrecta', 'error');
+    return;
+  }
+  AUTH = 'Bearer segoviano2026';
+  document.getElementById('passwordScreen').style.display = 'none';
+  document.getElementById('adminPanel').style.display = 'block';
+  loadConfig();
+}
+
+// ─── UI HELPERS ───
+function showStatus(msg, type) {
+  var el = document.getElementById('saveStatus');
+  el.textContent = msg;
+  el.className = 'save-status ' + type;
+  if (type !== 'loading') {
+    setTimeout(function () {
+      el.style.display = 'none';
+    }, 4000);
+  }
+}
+
+function switchTab(name, btn) {
+  var tabs = document.querySelectorAll('.tab-content');
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].classList.remove('active');
+  }
+  var btns = document.querySelectorAll('.tab-btn');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].classList.remove('active');
+  }
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ─── PHONES ───
+function addPhone(val) {
+  var list = document.getElementById('phoneList');
+  var div = document.createElement('div');
+  div.className = 'phone-item';
+  var safeVal = escAttr(val || '');
+  div.innerHTML =
+    '<input type="text" class="phone-input" value="' + safeVal + '" placeholder="+51 999 999 999">' +
+    '<button class="btn-remove" onclick="this.parentElement.remove()">✕</button>';
+  list.appendChild(div);
+}
+
+// ─── GALLERY ───
+function renderGallery(items) {
+  var el = document.getElementById('galleryList');
+  var html = '';
+  for (var i = 0; i < items.length; i++) {
+    var item = items[i];
+    var previewHtml = item.image
+      ? '<img src="' + escAttr(item.image) + '">'
+      : esc(item.icon || '🐟');
+    html +=
+      '<div class="gallery-item">' +
+      '<div class="preview" id="galleryPreview' + i + '">' + previewHtml + '</div>' +
+      '<input type="text" class="gallery-title" value="' + escAttr(item.title) + '" placeholder="Título">' +
+      '<button class="upload-btn" onclick="document.getElementById(\'fileInput' + i + '\').click()">📤 Subir foto</button>' +
+      '<input type="file" class="file-input" id="fileInput' + i + '" accept="image/*" onchange="uploadImage(' + i + ', this)">' +
+      '<input type="hidden" class="gallery-image" value="' + escAttr(item.image) + '">' +
+      '</div>';
+  }
+  el.innerHTML = html;
+}
+
+function uploadImage(idx, input) {
+  if (!input.files || !input.files[0]) return;
+  var file = input.files[0];
+  showStatus('Subiendo imagen...', 'loading');
+  var reader = new FileReader();
+  reader.onload = function (e) {
+    var ext = file.name.split('.').pop().toLowerCase();
+    if (['jpg', 'jpeg', 'png', 'gif', 'webp'].indexOf(ext) === -1) {
+      showStatus('❌ Formato no válido: ' + ext, 'error');
+      return;
+    }
+    var base64data = e.target.result.split(',')[1];
+    fetch(API + '/api/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': AUTH },
+      body: JSON.stringify({ image: base64data, ext: ext })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data.success) {
+          var hiddenInputs = document.querySelectorAll('.gallery-image');
+          if (hiddenInputs[idx]) {
+            hiddenInputs[idx].value = data.url;
+          }
+          var preview = document.getElementById('galleryPreview' + idx);
+          if (preview) {
+            preview.innerHTML = '<img src="' + escAttr(data.url) + '">';
+          }
+          showStatus('✅ Imagen subida correctamente', 'success');
+        } else {
+          showStatus('❌ Error: ' + (data.error || 'desconocido'), 'error');
+        }
+      })
+      .catch(function (err) {
+        showStatus('❌ Error de conexión: ' + err.message, 'error');
+      });
+  };
+  reader.readAsDataURL(file);
+}
+
+// ─── MENU ───
+function renderMenu(menu) {
+  var el = document.getElementById('menuEditor');
+  var html = '';
+  for (var ci = 0; ci < menu.categories.length; ci++) {
+    var cat = menu.categories[ci];
+    html +=
+      '<div style="margin-bottom:1.5rem;padding:1rem;background:#0f172a;border-radius:8px">' +
+      '<div class="form-group">' +
+      '<label>Categoría ' + (ci + 1) + '</label>' +
+      '<input type="text" class="menu-cat-name" value="' + escAttr(cat.name) + '" data-ci="' + ci + '">' +
+      '</div>';
+    for (var ii = 0; ii < cat.items.length; ii++) {
+      var item = cat.items[ii];
+      html +=
+        '<div style="display:flex;gap:.5rem;margin-bottom:.5rem;align-items:center;flex-wrap:wrap">' +
+        '<input type="text" class="menu-item-name" value="' + escAttr(item.name) + '" placeholder="Plato" style="flex:2;min-width:120px;background:#0f172a;border:1px solid #334155;border-radius:6px;padding:.5rem;color:#e2e8f0;font-size:.85rem" data-ci="' + ci + '" data-ii="' + ii + '">' +
+        '<input type="text" class="menu-item-price" value="' + escAttr(item.price) + '" placeholder="S/0.00" style="width:90px;background:#0f172a;border:1px solid #334155;border-radius:6px;padding:.5rem;color:#e2e8f0;font-size:.85rem" data-ci="' + ci + '" data-ii="' + ii + '">' +
+        '<input type="text" class="menu-item-desc" value="' + escAttr(item.desc || item.description || '') + '" placeholder="Descripción" style="flex:3;min-width:150px;background:#0f172a;border:1px solid #334155;border-radius:6px;padding:.5rem;color:#e2e8f0;font-size:.85rem" data-ci="' + ci + '" data-ii="' + ii + '">' +
+        '<input type="text" class="menu-item-badge" value="' + escAttr(item.badge || '') + '" placeholder="Badge" style="width:100px;background:#0f172a;border:1px solid #334155;border-radius:6px;padding:.5rem;color:#e2e8f0;font-size:.85rem" data-ci="' + ci + '" data-ii="' + ii + '">' +
+        '</div>';
+    }
+    html += '</div>';
+  }
+  el.innerHTML = html;
+}
+
+// ─── CAMPAIGNS ───
+function renderCampaigns(camp) {
+  var enabledSel = document.getElementById('campEnabled');
+  if (enabledSel) {
+    enabledSel.value = camp.enabled ? 'true' : 'false';
+  }
+
+  var list = document.getElementById('campaignsList');
+  var html = '';
+
+  // Standard campaigns (items)
+  var items = camp.items || [];
+  for (var i = 0; i < items.length; i++) {
+    var c = items[i];
+    var borderColor = c.active ? '#059669' : '#334155';
+    html +=
+      '<div class="camp-card" style="background:#0f172a;border-radius:10px;padding:1.2rem;margin-bottom:1rem;border:1px solid ' + borderColor + '">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem">' +
+      '<strong style="color:#f1f5f9;font-size:.95rem">' + esc(c.icon || '') + ' ' + esc(c.name) + '</strong>' +
+      '<label style="display:flex;align-items:center;gap:.4rem;cursor:pointer">' +
+      '<input type="checkbox" class="camp-active" data-idx="' + i + '" ' + (c.active ? 'checked' : '') + ' style="width:18px;height:18px;accent-color:#059669">' +
+      '<span style="font-size:.8rem;color:#94a3b8">' + (c.active ? '🟢 Activa' : '⚪ Inactiva') + '</span>' +
+      '</label>' +
+      '</div>' +
+      '<div class="form-row">' +
+      '<div class="form-group"><label>Título</label><input type="text" class="camp-title-i" value="' + escAttr(c.title) + '" data-idx="' + i + '"></div>' +
+      '<div class="form-group"><label>Promo corta</label><input type="text" class="camp-promo-i" value="' + escAttr(c.promo) + '" data-idx="' + i + '"></div>' +
+      '</div>' +
+      '<div class="form-group"><label>Mensaje</label><textarea class="camp-msg-i" rows="2" data-idx="' + i + '">' + esc(c.message) + '</textarea></div>' +
+      '<div class="form-row-3">' +
+      '<div class="form-group"><label>Inicio</label><input type="datetime-local" class="camp-start-i" value="' + dts(c.start_date) + '" data-idx="' + i + '"></div>' +
+      '<div class="form-group"><label>Fin</label><input type="datetime-local" class="camp-end-i" value="' + dts(c.end_date) + '" data-idx="' + i + '"></div>' +
+      '<div class="form-group"><label>Background</label><input type="text" class="camp-bg-i" value="' + escAttr(c.bg_color) + '" data-idx="' + i + '" placeholder="linear-gradient(...)"></div>' +
+      '</div>' +
+      '<div class="form-row">' +
+      '<div class="form-group"><label>Texto botón</label><input type="text" class="camp-btn-i" value="' + escAttr(c.button_text) + '" data-idx="' + i + '"></div>' +
+      '<div class="form-group"><label>URL botón (opcional)</label><input type="url" class="camp-url-i" value="' + escAttr(c.button_url) + '" data-idx="' + i + '" placeholder="https://..."></div>' +
+      '</div>' +
+      '</div>';
+  }
+
+  // Custom campaigns
+  var customItems = camp.custom_campaigns || [];
+  for (var j = 0; j < customItems.length; j++) {
+    var cc = customItems[j];
+    var cidx = 'c' + j;
+    html +=
+      '<div class="camp-card" style="background:#0f172a;border-radius:10px;padding:1.2rem;margin-bottom:1rem;border:1px solid #7c3aed">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem">' +
+      '<strong style="color:#a78bfa;font-size:.9rem">✨ ' + esc(cc.name || 'Campaña') + '</strong>' +
+      '<div style="display:flex;gap:.5rem">' +
+      '<label style="display:flex;align-items:center;gap:.4rem;cursor:pointer">' +
+      '<input type="checkbox" class="camp-custom-active" data-idx="' + cidx + '" ' + (cc.active ? 'checked' : '') + ' style="width:18px;height:18px;accent-color:#7c3aed">' +
+      '<span style="font-size:.8rem;color:#94a3b8">' + (cc.active ? '🟢' : '⚪') + '</span>' +
+      '</label>' +
+      '<button onclick="this.closest(\'.camp-card\').remove()" style="background:#7f1d1d;color:#fca5a5;border:1px solid #dc2626;border-radius:6px;padding:.2rem .5rem;font-size:.75rem;cursor:pointer">✕</button>' +
+      '</div>' +
+      '</div>' +
+      '<div class="form-group"><label>Nombre</label><input type="text" class="camp-custom-name" value="' + escAttr(cc.name || '') + '" data-idx="' + cidx + '"></div>' +
+      '<div class="form-group"><label>Ícono</label><input type="text" class="camp-custom-icon" value="' + escAttr(cc.icon || '') + '" data-idx="' + cidx + '"></div>' +
+      '<div class="form-group"><label>Título visible</label><input type="text" class="camp-custom-title" value="' + escAttr(cc.title) + '" data-idx="' + cidx + '"></div>' +
+      '<div class="form-group"><label>Mensaje</label><textarea class="camp-custom-msg" rows="2" data-idx="' + cidx + '">' + esc(cc.message) + '</textarea></div>' +
+      '<div class="form-row-3">' +
+      '<div class="form-group"><label>Inicio</label><input type="datetime-local" class="camp-custom-start" value="' + dts(cc.start_date) + '" data-idx="' + cidx + '"></div>' +
+      '<div class="form-group"><label>Fin</label><input type="datetime-local" class="camp-custom-end" value="' + dts(cc.end_date) + '" data-idx="' + cidx + '"></div>' +
+      '<div class="form-group"><label>Promo</label><input type="text" class="camp-custom-promo" value="' + escAttr(cc.promo) + '" data-idx="' + cidx + '"></div>' +
+      '</div>' +
+      '</div>';
+  }
+
+  list.innerHTML = html;
+}
+
+function addCustomCampaign() {
+  var list = document.getElementById('campaignsList');
+  var div = document.createElement('div');
+  div.className = 'camp-card';
+  div.style.cssText = 'background:#0f172a;border-radius:10px;padding:1.2rem;margin-bottom:1rem;border:1px solid #7c3aed';
+  div.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem">' +
+    '<strong style="color:#a78bfa;font-size:.9rem">✨ Nueva campaña</strong>' +
+    '<button onclick="this.closest(\'.camp-card\').remove()" style="background:#7f1d1d;color:#fca5a5;border:1px solid #dc2626;border-radius:6px;padding:.2rem .5rem;font-size:.75rem;cursor:pointer">✕</button>' +
+    '</div>' +
+    '<div class="form-group"><label>Nombre interno</label><input type="text" class="camp-custom-name" value="Campaña personalizada"></div>' +
+    '<div class="form-group"><label>Ícono</label><input type="text" class="camp-custom-icon" value="🔥"></div>' +
+    '<div class="form-group"><label>Título visible</label><input type="text" class="camp-custom-title" value="🔥 ¡Promoción especial!"></div>' +
+    '<div class="form-group"><label>Mensaje</label><textarea class="camp-custom-msg" rows="2">No te pierdas esta oferta exclusiva</textarea></div>' +
+    '<div class="form-row-3">' +
+    '<div class="form-group"><label>Inicio</label><input type="datetime-local" class="camp-custom-start"></div>' +
+    '<div class="form-group"><label>Fin</label><input type="datetime-local" class="camp-custom-end"></div>' +
+    '<div class="form-group"><label>Promo</label><input type="text" class="camp-custom-promo" value="🔥 Oferta"></div>' +
+    '</div>';
+  list.appendChild(div);
+  div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function collectCampaigns() {
+  var items = [];
+  var customItems = [];
+
+  // Collect standard campaigns
+  var standardDivs = document.querySelectorAll('#campaignsList .camp-card');
+  for (var i = 0; i < standardDivs.length; i++) {
+    var div = standardDivs[i];
+
+    var cb = div.querySelector('.camp-active');
+    var activeCb = div.querySelector('.camp-custom-active');
+
+    if (cb) {
+      // Standard campaign
+      var nameEl = div.querySelector('strong');
+      var nameText = nameEl ? nameEl.textContent.trim() : 'Campaña';
+      var iconMatch = nameText.match(/^(\S+)\s/);
+      var iconVal = iconMatch ? iconMatch[1] : '⚽';
+
+      items.push({
+        id: '',
+        name: nameText,
+        active: cb.checked,
+        start_date: (getVal(div, '.camp-start-i') || '2026-05-29T00:00') + ':00-05:00',
+        end_date: (getVal(div, '.camp-end-i') || '2026-07-01T00:00') + ':00-05:00',
+        title: getVal(div, '.camp-title-i') || nameText,
+        message: getVal(div, '.camp-msg-i') || '',
+        promo: getVal(div, '.camp-promo-i') || '🔥 Oferta',
+        button_text: getVal(div, '.camp-btn-i') || '📱 Ver',
+        button_url: getVal(div, '.camp-url-i') || '#',
+        bg_color: getVal(div, '.camp-bg-i') || 'linear-gradient(135deg, #dc2626, #991b1b)',
+        icon: iconVal
+      });
+    } else if (activeCb) {
+      // Custom campaign
+      customItems.push({
+        active: activeCb.checked,
+        name: getVal(div, '.camp-custom-name') || 'Campaña personalizada',
+        icon: getVal(div, '.camp-custom-icon') || '🔥',
+        title: getVal(div, '.camp-custom-title') || '🔥 Promoción especial',
+        message: getVal(div, '.camp-custom-msg') || '',
+        start_date: (getVal(div, '.camp-custom-start') || '2026-05-29T00:00') + ':00-05:00',
+        end_date: (getVal(div, '.camp-custom-end') || '2026-07-01T00:00') + ':00-05:00',
+        promo: getVal(div, '.camp-custom-promo') || '🔥 Oferta'
+      });
+    }
+  }
+
+  return {
+    enabled: document.getElementById('campEnabled') ? document.getElementById('campEnabled').value === 'true' : false,
+    items: items,
+    custom_campaigns: customItems
+  };
+}
+
+function getVal(parent, selector) {
+  var el = parent.querySelector(selector);
+  if (el) return el.value;
+  return '';
+}
+
+// ─── CONFIG LOAD ───
+function loadConfig() {
+  showStatus('Cargando configuración...', 'loading');
+  fetch(API + '/api/config')
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      // Contacto
+      setVal('address', d.contact && d.contact.address);
+      setVal('city', d.contact && d.contact.city);
+      setVal('email', d.contact && d.contact.email);
+      setVal('hoursWeek', d.hours && d.hours.weekdays);
+      setVal('hoursWeekend', d.hours && d.hours.weekend);
+      setVal('whatsappMsg', d.contact && d.contact.whatsapp_message);
+
+      // Phones
+      document.getElementById('phoneList').innerHTML = '';
+      var phones = (d.contact && d.contact.phones) || [];
+      for (var p = 0; p < phones.length; p++) {
+        addPhone(phones[p]);
+      }
+
+      // Social
+      setVal('socialIg', d.social && d.social.instagram);
+      setVal('socialFb', d.social && d.social.facebook);
+      setVal('socialTt', d.social && d.social.tiktok);
+
+      // Gallery
+      if (d.gallery && d.gallery.items) {
+        renderGallery(d.gallery.items);
+      }
+
+      // Campaigns
+      if (d.campaigns) {
+        renderCampaigns(d.campaigns);
+      }
+
+      // Inauguración
+      if (d.inauguration) {
+        document.getElementById('inaugEnabled').value = d.inauguration.enabled ? 'true' : 'false';
+        setVal('inaugDate', dts(d.inauguration.date));
+        setVal('inaugTitle', d.inauguration.title);
+        setVal('inaugMessage', d.inauguration.message);
+      }
+
+      // Menú
+      if (d.menu && d.menu.categories) {
+        renderMenu(d.menu);
+      }
+
+      showStatus('✅ Configuración cargada', 'success');
+    })
+    .catch(function (e) {
+      showStatus('❌ Error al cargar: ' + e.message, 'error');
+    });
+}
+
+function setVal(id, val) {
+  var el = document.getElementById(id);
+  if (el && val !== undefined && val !== null) {
+    el.value = val;
+  }
+}
+
+// ─── CONFIG SAVE ───
+function collectConfig() {
+  // Phones
+  var phones = [];
+  var phoneInputs = document.querySelectorAll('.phone-input');
+  for (var i = 0; i < phoneInputs.length; i++) {
+    var v = phoneInputs[i].value.trim();
+    if (v) phones.push(v);
+  }
+
+  // Gallery items
+  var galleryItems = [];
+  var galleryEls = document.querySelectorAll('.gallery-item');
+  for (var i = 0; i < galleryEls.length; i++) {
+    var gel = galleryEls[i];
+    galleryItems.push({
+      title: getVal(gel, '.gallery-title'),
+      icon: '🐟',
+      image: getVal(gel, '.gallery-image')
+    });
+  }
+
+  // Menu categories
+  var categories = [];
+  var catEls = document.querySelectorAll('.menu-cat-name');
+  for (var ci = 0; ci < catEls.length; ci++) {
+    var catEl = catEls[ci];
+    var ciVal = catEl.dataset.ci;
+    var items = [];
+    var nameEls = document.querySelectorAll('.menu-item-name[data-ci="' + ciVal + '"]');
+    for (var ii = 0; ii < nameEls.length; ii++) {
+      var itemEl = nameEls[ii];
+      var iiVal = itemEl.dataset.ii;
+      items.push({
+        name: itemEl.value,
+        price: qs('.menu-item-price[data-ci="' + ciVal + '"][data-ii="' + iiVal + '"]'),
+        desc: qs('.menu-item-desc[data-ci="' + ciVal + '"][data-ii="' + iiVal + '"]'),
+        badge: qs('.menu-item-badge[data-ci="' + ciVal + '"][data-ii="' + iiVal + '"]'),
+        badge_class: ''
+      });
+    }
+    categories.push({ name: catEl.value, items: items });
+  }
+
+  function qs(sel) {
+    var e = document.querySelector(sel);
+    return e ? e.value : '';
+  }
+
+  return {
+    business: {
+      name: 'Cevichería El Segoviano',
+      slogan: 'La tradición del mar peruano',
+      founding_year: '2026'
+    },
+    contact: {
+      address: getValById('address'),
+      city: getValById('city'),
+      phones: phones,
+      email: getValById('email'),
+      whatsapp_message: getValById('whatsappMsg')
+    },
+    hours: {
+      weekdays: getValById('hoursWeek'),
+      weekend: getValById('hoursWeekend')
+    },
+    social: {
+      instagram: getValById('socialIg'),
+      facebook: getValById('socialFb'),
+      tiktok: getValById('socialTt')
+    },
+    inauguration: {
+      date: (getValById('inaugDate') || '') + ':00-05:00',
+      title: getValById('inaugTitle'),
+      message: getValById('inaugMessage'),
+      enabled: document.getElementById('inaugEnabled') ? document.getElementById('inaugEnabled').value === 'true' : false
+    },
+    gallery: { items: galleryItems },
+    menu: { categories: categories }
+  };
+}
+
+function getValById(id) {
+  var el = document.getElementById(id);
+  return el ? el.value : '';
+}
+
+function saveConfig() {
+  var data = collectConfig();
+  data.campaigns = collectCampaigns();
+  var json = JSON.stringify(data);
+  showStatus('Guardando... (' + json.length + ' bytes)', 'loading');
+  fetch(API + '/api/config', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': AUTH },
+    body: json
+  })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d.success) {
+        showStatus('✅ ' + (d.message || 'Guardado correctamente'), 'success');
+      } else {
+        showStatus('❌ Error del servidor: ' + JSON.stringify(d), 'error');
+      }
+    })
+    .catch(function (e) {
+      showStatus('❌ Error de conexión: ' + e.message, 'error');
+    });
+}
+</script>
+</body>
+</html>

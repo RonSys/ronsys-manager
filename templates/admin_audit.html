@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %} — Auditoría{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <a href="/admin" class="text-sm text-emerald-400 hover:text-emerald-300">&larr; Volver al panel</a>
+            <h1 class="text-2xl font-bold mt-2">Registro de auditoría</h1>
+        </div>
+        <div class="flex gap-2">
+            <a href="/api/admin/audit/export/csv"
+               class="bg-gray-700 hover:bg-gray-600 text-gray-300 font-medium py-2 px-4 rounded-lg transition-colors text-sm">
+                Exportar CSV
+            </a>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-gray-800 rounded-lg p-4 mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+                <label class="block text-sm text-gray-400 mb-1">Acción</label>
+                <select id="filter-action" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-sm">
+                    <option value="">Todas</option>
+                    <option value="login">Login</option>
+                    <option value="login_failed">Login fallido</option>
+                    <option value="login_2fa_totp">Login 2FA (TOTP)</option>
+                    <option value="login_2fa_recovery">Login 2FA (Recovery)</option>
+                    <option value="container_start">Iniciar contenedor</option>
+                    <option value="container_stop">Detener contenedor</option>
+                    <option value="container_restart">Reiniciar contenedor</option>
+                    <option value="project_start">Iniciar proyecto</option>
+                    <option value="project_stop">Detener proyecto</option>
+                    <option value="project_restart">Reiniciar proyecto</option>
+                    <option value="project_create">Crear proyecto</option>
+                    <option value="2fa_enabled">2FA activado</option>
+                    <option value="2fa_disabled">2FA desactivado</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm text-gray-400 mb-1">Usuario</label>
+                <input type="text" id="filter-user" placeholder="email..."
+                    class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-500 text-sm">
+            </div>
+            <div class="flex items-end">
+                <button id="btn-filter"
+                    class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2 px-4 rounded-lg transition-colors text-sm w-full">
+                    Filtrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="bg-gray-800 rounded-lg overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="bg-gray-700 text-gray-300">
+                        <th class="px-4 py-3 text-left">Fecha</th>
+                        <th class="px-4 py-3 text-left">Usuario</th>
+                        <th class="px-4 py-3 text-left">Acción</th>
+                        <th class="px-4 py-3 text-left">Target</th>
+                        <th class="px-4 py-3 text-left">Detalles</th>
+                        <th class="px-4 py-3 text-left">IP</th>
+                    </tr>
+                </thead>
+                <tbody id="audit-tbody">
+                    <tr>
+                        <td colspan="6" class="px-4 py-8 text-center text-gray-500">Cargando...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <!-- Pagination -->
+        <div class="px-4 py-3 bg-gray-700/50 flex items-center justify-between">
+            <span id="page-info" class="text-sm text-gray-400">Página 1</span>
+            <div class="flex gap-2">
+                <button id="btn-prev" disabled
+                    class="bg-gray-600 hover:bg-gray-500 text-white px-3 py-1 rounded text-sm disabled:opacity-50 disabled:cursor-not-allowed">
+                    Anterior
+                </button>
+                <button id="btn-next" disabled
+                    class="bg-gray-600 hover:bg-gray-500 text-white px-3 py-1 rounded text-sm disabled:opacity-50 disabled:cursor-not-allowed">
+                    Siguiente
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const tbody = document.getElementById('audit-tbody');
+const btnPrev = document.getElementById('btn-prev');
+const btnNext = document.getElementById('btn-next');
+const pageInfo = document.getElementById('page-info');
+const filterAction = document.getElementById('filter-action');
+const filterUser = document.getElementById('filter-user');
+const btnFilter = document.getElementById('btn-filter');
+
+let currentPage = 1;
+let totalPages = 1;
+
+function loadPage(page) {
+    const params = new URLSearchParams({ page, per_page: 50 });
+    if (filterAction.value) params.set('action', filterAction.value);
+    if (filterUser.value) params.set('user_email', filterUser.value);
+
+    fetch('/api/admin/audit?' + params.toString())
+        .then(r => r.json())
+        .then(data => {
+            totalPages = data.total_pages;
+            currentPage = data.page;
+            pageInfo.textContent = `Página ${data.page} de ${data.total_pages} (${data.total} registros)`;
+
+            if (data.entries.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-gray-500">Sin resultados</td></tr>';
+            } else {
+                tbody.innerHTML = data.entries.map(e => {
+                    const actionLabels = {
+                        'login': 'Login exitoso',
+                        'login_failed': 'Login fallido',
+                        'login_2fa_totp': '2FA TOTP',
+                        'login_2fa_recovery': '2FA Recovery',
+                        'container_start': 'Iniciar contenedor',
+                        'container_stop': 'Detener contenedor',
+                        'container_restart': 'Reiniciar contenedor',
+                        'project_start': 'Iniciar proyecto',
+                        'project_stop': 'Detener proyecto',
+                        'project_restart': 'Reiniciar proyecto',
+                        'project_create': 'Crear proyecto',
+                        '2fa_enabled': '2FA activado',
+                        '2fa_disabled': '2FA desactivado',
+                    };
+                    const label = actionLabels[e.action] || e.action;
+                    const target = e.target_type ? `${e.target_type}: ${e.target_name || ''}` : '';
+                    return `<tr class="border-t border-gray-700 hover:bg-gray-700/50">
+                        <td class="px-4 py-2 text-gray-400 text-xs">${new Date().toISOString().split('T')[0]}</td>
+                        <td class="px-4 py-2 text-gray-300">${e.user_email || '-'}</td>
+                        <td class="px-4 py-2"><span class="px-2 py-0.5 rounded text-xs bg-gray-700 text-gray-200">${label}</span></td>
+                        <td class="px-4 py-2 text-gray-300">${target}</td>
+                        <td class="px-4 py-2 text-gray-400 text-xs">${e.details || ''}</td>
+                        <td class="px-4 py-2 text-gray-400 text-xs font-mono">${e.ip_address || ''}</td>
+                    </tr>`;
+                }).join('');
+            }
+
+            btnPrev.disabled = currentPage <= 1;
+            btnNext.disabled = currentPage >= totalPages;
+        })
+        .catch(err => {
+            tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-red-400">Error: ${err.message}</td></tr>`;
+        });
+}
+
+btnPrev.addEventListener('click', () => { if (currentPage > 1) loadPage(currentPage - 1); });
+btnNext.addEventListener('click', () => { if (currentPage < totalPages) loadPage(currentPage + 1); });
+btnFilter.addEventListener('click', () => loadPage(1));
+
+// Initial load
+loadPage(1);
+</script>
+{% endblock %}

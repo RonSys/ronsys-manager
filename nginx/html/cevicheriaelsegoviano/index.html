@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cevichería El Segoviano | Ceviches, Jaleas y Sudados | Lima, Perú</title>
+<meta name="description" content="Cevichería El Segoviano en Lima, Perú. Ceviches, jaleas, sudados y parihuelas. La tradición del mar peruano en cada plato. Delivery y reservas.">
+<meta name="keywords" content="cevichería, ceviche, lima, perú, el segoviano, comida marina, jalea, sudado, delivery">
+<meta name="geo.region" content="PE">
+<meta name="geo.placename" content="Lima, Perú">
+<link rel="canonical" href="https://cevicheriaelsegoviano.ronsyserp.com">
+
+<!-- Open Graph -->
+<meta property="og:title" content="Cevichería El Segoviano — La tradición del mar">
+<meta property="og:description" content="Ceviches, jaleas, sudados y más. La tradición del mar peruano en cada plato.">
+<meta property="og:type" content="restaurant">
+<meta property="og:url" content="https://cevicheriaelsegoviano.ronsyserp.com">
+<meta property="og:locale" content="es_PE">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cevichería El Segoviano">
+<meta name="twitter:description" content="La tradición del mar peruano">
+
+<!-- Schema.org (Google Rich Results) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Restaurant",
+  "name": "Cevichería El Segoviano",
+  "description": "Cevichería tradicional peruana especializada en productos marinos. Ceviches, jaleas, sudados y parihuelas.",
+  "servesCuisine": "Peruvian",
+  "telephone": "+51 999 999 999",
+  "email": "contacto@cevicheriaelsegoviano.com",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Lima",
+    "addressCountry": "PE"
+  },
+  "openingHoursSpecification": [
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], "opens": "12:00", "closes": "22:00" },
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": "Sunday", "opens": "12:00", "closes": "18:00" }
+  ],
+  "priceRange": "S/12 - S/48",
+  "foundingDate": "2026",
+  "url": "https://cevicheriaelsegoviano.ronsyserp.com"
+}
+</script>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;color:#1e293b;background:#f8fafc;overflow-x:hidden}
+h1,h2,h3{font-family:'Playfair Display',serif}
+
+/* ─── MODAL ─── */
+.modal-overlay{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:1.5rem;opacity:1;transition:opacity .5s}
+.modal-overlay.hidden{opacity:0;pointer-events:none}
+.modal{background:linear-gradient(135deg,#0a1628,#0c4a6e 50%,#0369a1);border-radius:24px;padding:2.5rem;max-width:580px;width:100%;position:relative;text-align:center;color:#fff;box-shadow:0 25px 60px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.1);max-height:90vh;overflow-y:auto;animation:modalIn .5s}
+@keyframes modalIn{from{transform:scale(.9) translateY(30px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.modal-close{position:absolute;top:1rem;right:1rem;width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,.1);color:#fff;font-size:1.2rem;cursor:pointer;transition:background .3s}
+.modal-close:hover{background:rgba(255,255,255,.2)}
+.modal .fish-icon{font-size:3rem;margin-bottom:.5rem;animation:swim 3s ease-in-out infinite;display:inline-block}
+@keyframes swim{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-6px) rotate(-3deg)}75%{transform:translateY(-3px) rotate(3deg)}}
+.modal .badge{display:inline-block;background:rgba(251,191,36,.15);border:1px solid rgba(251,191,36,.3);color:#fbbf24;padding:.4rem 1.2rem;border-radius:50px;font-size:.75rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:1rem}
+.modal h2{font-size:1.8rem;color:#fff;margin-bottom:.3rem}
+.modal h2 span{color:#fbbf24}
+.modal .sub{color:rgba(255,255,255,.6);font-size:.9rem;font-style:italic;margin-bottom:1.2rem}
+.modal-countdown{display:flex;justify-content:center;gap:.6rem;margin:1rem 0}
+.modal-countdown .item{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:.7rem 1rem;min-width:68px;text-align:center}
+.modal-countdown .item .num{font-size:1.8rem;font-weight:800;display:block;line-height:1}
+.modal-countdown .item .lbl{font-size:.6rem;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,.4);margin-top:.2rem;display:block}
+.modal-countdown .sep{color:#fbbf24;font-weight:700;font-size:1.5rem;display:flex;align-items:center}
+.modal-info{background:rgba(255,255,255,.05);border-radius:12px;padding:1rem;margin:1rem 0;text-align:left}
+.modal-info .row{display:flex;align-items:center;gap:.6rem;padding:.3rem 0;font-size:.85rem;color:rgba(255,255,255,.8)}
+.modal-info .row .ic{font-size:1rem;min-width:24px;text-align:center}
+.modal-info .row strong{color:#fff}
+.modal .surprise{background:rgba(251,191,36,.1);border:1px dashed rgba(251,191,36,.3);border-radius:10px;padding:.8rem;margin:.8rem 0}
+.modal .surprise p{color:#fbbf24;font-weight:600;font-size:.95rem}
+.modal .surprise span{color:rgba(255,255,255,.5);font-size:.8rem}
+.modal .btn-row{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;margin-top:1rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.8rem 1.8rem;border-radius:50px;font-weight:700;font-size:.9rem;text-decoration:none;transition:all .3s;border:none;cursor:pointer}
+.btn-gold{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#0a1628}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(251,191,36,.3)}
+.btn-outline{border:2px solid rgba(255,255,255,.2);color:#fff;background:transparent}
+.btn-outline:hover{border-color:#fbbf24;color:#fbbf24}
+
+/* ─── NAVBAR ─── */
+nav{position:fixed;top:0;width:100%;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-bottom:1px solid rgba(0,0,0,.05);z-index:1000;padding:0 2rem;height:70px;display:flex;align-items:center;justify-content:space-between}
+nav .logo{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:#0c4a6e;text-decoration:none}
+nav .logo span{color:#f59e0b}
+nav .nav-links{display:flex;gap:2rem;align-items:center}
+nav .nav-links a{text-decoration:none;color:#1e293b;font-weight:500;font-size:.9rem;transition:color .2s}
+nav .nav-links a:hover{color:#0284c7}
+.nav-whatsapp{background:#25D366;color:#fff!important;padding:.5rem 1.2rem;border-radius:50px;font-weight:600!important;font-size:.85rem!important;display:flex;align-items:center;gap:.4rem}
+.nav-whatsapp:hover{background:#1da851!important;color:#fff!important}
+.menu-toggle{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:5px}
+.menu-toggle span{width:25px;height:2px;background:#1e293b;border-radius:2px;transition:.3s}
+
+/* ─── HERO ─── */
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:6rem 2rem 4rem;background:linear-gradient(135deg,#0a1628,#0c4a6e 40%,#0369a1 70%,#0ea5e9);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;width:800px;height:800px;border-radius:50%;background:radial-gradient(circle,rgba(251,191,36,.06),transparent);top:-300px;right:-200px}
+.hero::after{content:'';position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.03),transparent);bottom:-200px;left:-150px}
+.hero-content{position:relative;z-index:1;max-width:850px}
+.hero-badge{display:inline-block;background:rgba(251,191,36,.15);border:1px solid rgba(251,191,36,.3);color:#fef3c7;padding:.5rem 1.5rem;border-radius:50px;font-size:.8rem;font-weight:600;margin-bottom:1.5rem;letter-spacing:2px;text-transform:uppercase}
+.hero h1{font-size:clamp(2.8rem,7vw,5.5rem);color:#fff;line-height:1.1;margin-bottom:.5rem}
+.hero h1 span{color:#fbbf24}
+.hero .subtitle{font-size:clamp(1rem,2.5vw,1.3rem);color:rgba(255,255,255,.7);font-weight:300;font-style:italic;margin-bottom:1rem}
+.hero p{font-size:1.15rem;color:rgba(255,255,255,.75);margin:1.5rem auto 2.5rem;max-width:650px;line-height:1.7}
+.hero-buttons{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.btn-primary{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#0a1628;padding:.9rem 2rem;border-radius:50px;font-weight:700;font-size:.95rem;text-decoration:none;display:inline-flex;align-items:center;gap:.5rem;transition:all .3s;box-shadow:0 8px 25px rgba(251,191,36,.25)}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 12px 35px rgba(251,191,36,.35)}
+.btn-outline-light{border:2px solid rgba(255,255,255,.25);color:#fff;padding:.85rem 2rem;border-radius:50px;font-weight:600;font-size:.95rem;text-decoration:none;display:inline-flex;align-items:center;gap:.5rem;transition:all .3s}
+.btn-outline-light:hover{border-color:#fbbf24;color:#fbbf24;transform:translateY(-2px)}
+.hero-stats{display:flex;gap:2rem;justify-content:center;margin-top:2.5rem;flex-wrap:wrap}
+.hero-stat{text-align:center}
+.hero-stat .num{font-size:1.5rem;font-weight:800;color:#fbbf24;display:block}
+.hero-stat .lbl{font-size:.75rem;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:1px}
+
+/* ─── SECTIONS ─── */
+section{padding:5rem 2rem}
+.section-title{text-align:center;font-size:clamp(2rem,4vw,2.8rem);color:#0c4a6e;margin-bottom:.5rem}
+.section-subtitle{text-align:center;color:#64748b;font-size:1.05rem;max-width:650px;margin:0 auto 3.5rem}
+.divider-center{width:60px;height:3px;background:linear-gradient(90deg,#f59e0b,#fbbf24);margin:1rem auto 1.5rem;border-radius:2px}
+
+/* ─── ABOUT ─── */
+.about{background:#fff}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;max-width:1100px;margin:0 auto;align-items:center}
+.about-image{width:100%;height:400px;border-radius:20px;background:linear-gradient(135deg,#e0f2fe,#bae6fd);display:flex;align-items:center;justify-content:center;font-size:6rem;position:relative;overflow:hidden}
+.about-content h3{font-size:1.8rem;color:#0c4a6e;margin-bottom:1.2rem}
+.about-content p{color:#64748b;line-height:1.7;margin-bottom:1rem;font-size:1.05rem}
+.about-features{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.5rem}
+.about-feature{display:flex;align-items:center;gap:.6rem;font-size:.95rem;font-weight:500;color:#1e293b}
+
+/* ─── GALLERY ─── */
+.gallery{background:#f8fafc}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;max-width:1100px;margin:0 auto}
+.gallery-item{aspect-ratio:4/3;border-radius:16px;background:linear-gradient(135deg,#e0f2fe,#bae6fd);display:flex;align-items:center;justify-content:center;font-size:4rem;overflow:hidden;transition:transform .3s,box-shadow .3s;cursor:pointer;position:relative}
+.gallery-item:hover{transform:scale(1.03);box-shadow:0 12px 30px rgba(0,0,0,.1)}
+.gallery-item .label{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;padding:1rem;font-size:.85rem;font-weight:600;text-align:center}
+
+/* ─── MENU ─── */
+.menu{background:#fff}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:2rem;max-width:1100px;margin:0 auto}
+.menu-card{background:#f8fafc;border-radius:16px;padding:1.8rem;border:1px solid rgba(0,0,0,.04);transition:all .3s}
+.menu-card:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(0,0,0,.06)}
+.menu-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.6rem}
+.menu-card h3{font-size:1.2rem;color:#0c4a6e}
+.menu-card .price{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:#f59e0b;white-space:nowrap}
+.menu-card .desc{color:#64748b;font-size:.9rem;line-height:1.5}
+.menu-card .badge{display:inline-block;font-size:.75rem;font-weight:600;padding:.2rem .7rem;border-radius:50px;margin-top:.8rem}
+.badge-hot{background:#fef2f2;color:#dc2626}
+.badge-rec{background:#fef3c7;color:#b45309}
+.badge-new{background:#e0f2fe;color:#0369a1}
+.menu-category{grid-column:1/-1;font-family:'Playfair Display',serif;font-size:1.8rem;color:#0c4a6e;margin:1rem 0 .5rem;text-align:center}
+.menu-actions{text-align:center;margin-top:2.5rem}
+.menu-actions a{display:inline-flex;align-items:center;gap:.5rem;color:#0c4a6e;font-weight:600;text-decoration:none;font-size:.95rem;padding:.7rem 1.5rem;border:2px solid #0c4a6e;border-radius:50px;transition:all .3s}
+.menu-actions a:hover{background:#0c4a6e;color:#fff}
+
+/* ─── REVIEWS ─── */
+.reviews{background:#f8fafc}
+.reviews-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2rem;max-width:1000px;margin:0 auto}
+.review-card{background:#fff;border-radius:16px;padding:1.8rem;box-shadow:0 4px 20px rgba(0,0,0,.04)}
+.review-card .stars{color:#f59e0b;font-size:1.1rem;margin-bottom:.5rem}
+.review-card .text{color:#475569;font-size:.9rem;line-height:1.6;margin-bottom:1rem;font-style:italic}
+.review-card .author{display:flex;align-items:center;gap:.8rem}
+.review-card .author .avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#e0f2fe,#bae6fd);display:flex;align-items:center;justify-content:center;font-weight:700;color:#0c4a6e}
+.review-card .author .name{font-weight:600;font-size:.9rem;color:#1e293b}
+.review-card .author .source{font-size:.75rem;color:#94a3b8}
+.review-badge{text-align:center;margin-top:2rem}
+.review-badge a{color:#0c4a6e;font-weight:600;text-decoration:none;font-size:.9rem}
+
+/* ─── SOCIAL FEED ─── */
+.social{background:#fff;text-align:center}
+.social-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;max-width:900px;margin:0 auto 2rem}
+.social-item{aspect-ratio:1;border-radius:12px;background:linear-gradient(135deg,#fef3c7,#fde68a);display:flex;align-items:center;justify-content:center;font-size:3rem;transition:transform .3s;cursor:pointer}
+.social-item:hover{transform:scale(1.05)}
+.social-links{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap}
+.social-links a{display:flex;align-items:center;gap:.5rem;padding:.7rem 1.5rem;border-radius:50px;font-weight:600;font-size:.9rem;text-decoration:none;transition:all .3s}
+.social-links a.ig{background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcaf45);color:#fff}
+.social-links a.fb{background:#1877f2;color:#fff}
+.social-links a.tiktok{background:#000;color:#fff}
+.social-links a:hover{transform:translateY(-2px)}
+
+/* ─── DELIVERY ─── */
+.delivery{background:#0c4a6e;color:#fff;text-align:center}
+.delivery .section-title{color:#fff}
+.delivery .section-subtitle{color:rgba(255,255,255,.7)}
+.delivery .divider-center{background:#fbbf24}
+.delivery-grid{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;max-width:800px;margin:0 auto}
+.delivery-card{background:rgba(255,255,255,.08);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:2rem;text-align:center;min-width:170px;flex:1;text-decoration:none;color:#fff;transition:all .3s}
+.delivery-card:hover{transform:translateY(-4px);background:rgba(255,255,255,.12)}
+.delivery-card .icon{font-size:2.5rem;margin-bottom:.8rem}
+.delivery-card h3{font-size:1rem;margin-bottom:.3rem}
+.delivery-card p{font-size:.8rem;color:rgba(255,255,255,.6)}
+
+/* ─── CONTACT ─── */
+.contact{background:#082f49;color:#fff}
+.contact .section-title{color:#fff}
+.contact .section-subtitle{color:rgba(255,255,255,.7)}
+.contact .divider-center{background:#fbbf24}
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2rem;max-width:1100px;margin:0 auto}
+.contact-card{background:rgba(255,255,255,.06);border-radius:16px;padding:2rem;border:1px solid rgba(255,255,255,.08)}
+.contact-card .icon{font-size:2rem;margin-bottom:.8rem}
+.contact-card h3{font-size:1.1rem;margin-bottom:.8rem;color:#fff}
+.contact-card p{color:rgba(255,255,255,.6);font-size:.9rem;line-height:1.6}
+.contact-card a{color:#fbbf24;text-decoration:none;font-weight:500}
+.contact-card a:hover{text-decoration:underline}
+
+/* ─── MAP ─── */
+.map-section{background:#fff;padding:0}
+.map-section iframe{width:100%;height:400px;border:none;display:block}
+
+/* ─── FOOTER ─── */
+footer{background:#041c33;color:rgba(255,255,255,.5);text-align:center;padding:2.5rem 2rem;font-size:.85rem}
+footer .footer-brand{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:rgba(255,255,255,.9);margin-bottom:.5rem}
+footer .footer-brand span{color:#fbbf24}
+footer .footer-links{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;margin:1rem 0}
+footer .footer-links a{color:rgba(255,255,255,.5);text-decoration:none;font-size:.85rem}
+footer .footer-links a:hover{color:#fbbf24}
+footer .footer-copy{margin-top:1rem;font-size:.8rem}
+
+/* ─── WHATSAPP FLOAT ─── */
+.whatsapp-float{position:fixed;bottom:20px;right:20px;width:56px;height:56px;background:#25D366;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.8rem;text-decoration:none;box-shadow:0 4px 20px rgba(37,211,102,.4);z-index:999;transition:transform .3s}
+.whatsapp-float:hover{transform:scale(1.1)}
+.whatsapp-float .pulse{position:absolute;width:100%;height:100%;border-radius:50%;background:#25D366;animation:pulse 2s infinite}
+@keyframes pulse{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.5);opacity:0}}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:768px){
+  nav{padding:0 1rem}
+  .menu-toggle{display:flex}
+  .nav-links{display:none;position:fixed;top:70px;left:0;right:0;background:#fff;flex-direction:column;padding:1.5rem;gap:1.2rem;box-shadow:0 10px 30px rgba(0,0,0,.1)}
+  .nav-links.active{display:flex}
+  section{padding:3rem 1.2rem}
+  .about-grid{grid-template-columns:1fr;gap:2rem}
+  .about-image{height:250px;font-size:4rem}
+  .hero h1{font-size:2.5rem}
+  .hero p{font-size:1rem}
+  .menu-grid{grid-template-columns:1fr}
+  .modal{padding:1.5rem}
+  .modal-countdown .item{min-width:55px;padding:.5rem .6rem}
+  .modal-countdown .item .num{font-size:1.3rem}
+  .modal-countdown .sep{display:none}
+  .hero-stats{gap:1rem}
+}
+
+/* ─── CAMPAIGN BANNER ─── */
+.campaign-banner {
+    position: fixed;
+    bottom: 90px;
+    right: 85px;
+    z-index: 998;
+    width: 320px;
+    border-radius: 16px;
+    color: #fff;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+    overflow: visible;
+    transform: translateX(120%);
+    opacity: 0;
+    transition: none;
+    pointer-events: none;
+}
+.campaign-banner.visible {
+    animation: slideIn 0.5s ease-out forwards, 
+               fadeOut 0.8s ease-in 4.2s forwards;
+    pointer-events: auto;
+}
+@keyframes slideIn {
+    0% { transform: translateX(120%); opacity: 0; }
+    60% { transform: translateX(-10px); opacity: 1; }
+    100% { transform: translateX(0); opacity: 1; }
+}
+@keyframes fadeOut {
+    0% { transform: translateX(0); opacity: 1; }
+    100% { transform: translateX(30px); opacity: 0; }
+}
+.campaign-banner.hidden { display: none; }
+.campaign-banner.hidden { display: none; }
+
+.campaign-banner .camp-inner {
+    background: inherit;
+    border-radius: 16px;
+    padding: 0;
+    overflow: hidden;
+    position: relative;
+}
+
+.campaign-banner .camp-top {
+    padding: 1rem 1.2rem 0.6rem;
+    text-align: center;
+    position: relative;
+}
+
+.campaign-banner .camp-close {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    background: rgba(0,0,0,0.2);
+    border: none;
+    color: #fff;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: .65rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .3s;
+    z-index: 2;
+}
+.campaign-banner .camp-close:hover { background: rgba(0,0,0,0.35); }
+
+.campaign-banner .camp-icon {
+    font-size: 1.6rem;
+    margin-bottom: .2rem;
+    line-height: 1;
+}
+.campaign-banner .camp-title {
+    font-size: .8rem;
+    font-weight: 700;
+    margin-bottom: .15rem;
+    line-height: 1.3;
+}
+.campaign-banner .camp-msg {
+    font-size: .72rem;
+    opacity: .85;
+    line-height: 1.4;
+    margin-bottom: 0;
+}
+.campaign-banner .camp-promo {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    padding: .2rem .7rem;
+    border-radius: 50px;
+    font-size: .7rem;
+    font-weight: 700;
+    margin-top: .35rem;
+}
+
+.campaign-banner .camp-cta {
+    display: block;
+    background: rgba(255,255,255,0.95);
+    color: #1e293b;
+    text-align: center;
+    padding: .55rem;
+    font-weight: 700;
+    font-size: .78rem;
+    text-decoration: none;
+    transition: all .3s;
+    border: none;
+    width: 100%;
+    letter-spacing: .3px;
+}
+.campaign-banner .camp-cta:hover { background: #fff; }
+
+@media(max-width: 768px) {
+    .campaign-banner {
+        right: 15px;
+        bottom: 80px;
+        width: calc(100% - 30px);
+        max-width: 340px;
+    }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ═══ MODAL INAUGURACIÓN ═══ -->
+<div class="modal-overlay" id="launchModal">
+<div class="modal">
+<button class="modal-close" onclick="closeModal()">✕</button>
+<div class="fish-icon">🐟</div>
+<div class="badge">🎉 Gran Inauguración</div>
+<h2>Cevichería <span>El Segoviano</span></h2>
+<p class="sub">La tradición del mar peruano</p>
+<div class="modal-countdown" id="modalCountdown">
+<div class="item"><span class="num" id="mDays">00</span><span class="lbl">Días</span></div><span class="sep">:</span>
+<div class="item"><span class="num" id="mHours">00</span><span class="lbl">Horas</span></div><span class="sep">:</span>
+<div class="item"><span class="num" id="mMins">00</span><span class="lbl">Min</span></div><span class="sep">:</span>
+<div class="item"><span class="num" id="mSecs">00</span><span class="lbl">Seg</span></div>
+</div>
+<div class="modal-info">
+<div class="row"><span class="ic">📅</span> <span><strong>Domingo 7 de Junio · 12:00 pm</strong></span></div>
+<div class="row"><span class="ic">📍</span> <span>[Dirección del local — Lima, Perú]</span></div>
+<div class="row"><span class="ic">🕐</span> <span>Desde las 12:00 del mediodía</span></div>
+</div>
+<div class="surprise">
+<p>🎁 ¡Habrá sorpresas!</p>
+<span>Promociones especiales, degustaciones y regalos para los primeros asistentes. ¡No te lo pierdas!</span>
+</div>
+<div class="btn-row">
+<a href="https://wa.me/51999999999?text=Hola%20Cevicher%C3%ADa%20El%20Segoviano%2C%20quiero%20m%C3%A1s%20informaci%C3%B3n%20sobre%20la%20inauguraci%C3%B3n" class="btn btn-gold" target="_blank">📱 Confirmar asistencia</a>
+<button class="btn btn-outline" onclick="closeModal()">👀 Ver sitio web</button>
+</div>
+</div>
+</div>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav>
+<a href="#" class="logo">El Segoviano <span>🐟</span></a>
+<div class="nav-links" id="navLinks">
+<a href="#inicio">Inicio</a>
+<a href="#nosotros">Nosotros</a>
+<a href="#galeria">Galería</a>
+<a href="#carta">Carta</a>
+<a href="#delivery">Delivery</a>
+<a href="#contacto">Contacto</a>
+<a href="https://wa.me/51999999999?text=Quiero%20hacer%20un%20pedido" class="nav-whatsapp" target="_blank">📱 WhatsApp</a>
+</div>
+<div class="menu-toggle" onclick="document.getElementById('navLinks').classList.toggle('active')"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero" id="inicio">
+<div class="hero-content">
+<div class="hero-badge">🐟 Tradición marina peruana desde 2026</div>
+<h1>Cevichería<br><span>El Segoviano</span></h1>
+<p class="subtitle">— La tradición del mar en cada plato —</p>
+<p>Ceviches, jaleas, sudados y parihuelas preparados con el verdadero sabor de la familia Segovia. Ingredientes frescos, recetas tradicionales y el calor de nuestra gente.</p>
+<div class="hero-buttons">
+<a href="#carta" class="btn-primary">🍽️ Ver carta</a>
+<a href="https://wa.me/51999999999?text=Quiero%20hacer%20un%20pedido" class="btn-outline-light" target="_blank">📱 Pedir ahora</a>
+<a href="#delivery" class="btn-outline-light">🛵 Delivery</a>
+</div>
+<div class="hero-stats">
+<div class="hero-stat"><span class="num">🐟</span><span class="lbl">Pescado fresco</span></div>
+<div class="hero-stat"><span class="num">🌶️</span><span class="lbl">Recetas caseras</span></div>
+<div class="hero-stat"><span class="num">🏆</span><span class="lbl">Sello familiar</span></div>
+</div>
+</div>
+</section>
+
+<!-- ═══ ABOUT ═══ -->
+<section class="about" id="nosotros">
+<div class="about-grid">
+<div class="about-image">🐟</div>
+<div class="about-content">
+<h3>La historia de la familia Segovia</h3>
+<p>Nacimos en las costas peruanas, donde el mar y la tradición se encuentran. Cada receta que servimos lleva el sello de nuestra familia, perfeccionado por generaciones.</p>
+<p>Usamos solo ingredientes frescos, pescado del día, y el verdadero sabor peruano que nos caracteriza. Nuestra misión: que cada comensal se sienta como en casa.</p>
+<div class="about-features">
+<div class="about-feature">🐟 Pescado fresco del día</div>
+<div class="about-feature">🌶️ Recetas tradicionales</div>
+<div class="about-feature">🏆 Sello de calidad familiar</div>
+<div class="about-feature">📍 Producto 100% peruano</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ═══ GALLERY ═══ -->
+<section class="gallery" id="galeria">
+<h2 class="section-title">Galería</h2>
+<div class="divider-center"></div>
+<p class="section-subtitle">Conoce nuestro local y lo mejor de nuestra cocina</p>
+<div class="gallery-grid">
+<div class="gallery-item">🐟<span class="label">Ceviche Clásico</span></div>
+<div class="gallery-item">🍤<span class="label">Jalea Mixta</span></div>
+<div class="gallery-item">🥘<span class="label">Parihuela</span></div>
+<div class="gallery-item">🐙<span class="label">Ceviche Mixto</span></div>
+<div class="gallery-item">🏠<span class="label">Nuestro Local</span></div>
+<div class="gallery-item">👨‍🍳<span class="label">Nuestro Equipo</span></div>
+</div>
+</section>
+
+<!-- ═══ MENU ═══ -->
+<section class="menu" id="carta">
+<h2 class="section-title">Nuestra Carta</h2>
+<div class="divider-center"></div>
+<p class="section-subtitle">Platos preparados al momento con los mejores productos del mar peruano</p>
+<div class="menu-grid">
+<div class="menu-category">🥇 Ceviches</div>
+<div class="menu-card">
+<div class="menu-card-header"><h3>Ceviche Clásico</h3><span class="price">S/35.00</span></div>
+<p class="desc">Pescado fresco marinado en limón, cebolla roja, ají limo, camote y canchita</p>
+<span class="badge badge-rec">⭐ Recomendado</span>
+</div>
+<div class="menu-card">
+<div class="menu-card-header"><h3>Ceviche Mixto</h3><span class="price">S/42.00</span></div>
+<p class="desc">Pescado, pulpo, conchas negras y calamares en leche de tigre</p>
+<span class="badge badge-hot">🔥 Más pedido</span>
+</div>
+<div class="menu-card">
+<div class="menu-card-header"><h3>Leche de Tigre</h3><span class="price">S/28.00</span></div>
+<p class="desc">Nuestra leche de tigre tradicional con trozos de pescado, cebolla y apio</p>
+</div>
+<div class="menu-category">🍳 Jaleas & Sudados</div>
+<div class="menu-card">
+<div class="menu-card-header"><h3>Jalea Mixta</h3><span class="price">S/48.00</span></div>
+<p class="desc">Pescado, calamares y langostinos fritos, acompañados de zarza criolla y yuca</p>
+<span class="badge badge-new">✨ Especialidad</span>
+</div>
+<div class="menu-card">
+<div class="menu-card-header"><h3>Sudado de Pescado</h3><span class="price">S/38.00</span></div>
+<p class="desc">Pescado fresco cocido al vapor con cebolla, tomate, ají amarillo y culantro</p>
+</div>
+<div class="menu-card">
+<div class="menu-card-header"><h3>Parihuela</h3><span class="price">S/45.00</span></div>
+<p class="desc">Sopa de mariscos con pescado, pulpo, conchas, langostinos y calamares</p>
+<span class="badge badge-hot">🔥 Más pedido</span>
+</div>
+<div class="menu-category">🥤 Bebidas</div>
+<div class="menu-card">
+<div class="menu-card-header"><h3>Chicha Morada 1L</h3><span class="price">S/12.00</span></div>
+<p class="desc">Chicha morada tradicional preparada con piña, canela y clavo de olor</p>
+</div>
+<div class="menu-card">
+<div class="menu-card-header"><h3>Maracuyá Sour</h3><span class="price">S/16.00</span></div>
+<p class="desc">Cóctel refrescante de maracuyá con pisco</p>
+</div>
+</div>
+<div class="menu-actions">
+<a href="#" onclick="alert('Descargando carta PDF...')" download>📄 Descargar carta PDF</a>
+</div>
+</section>
+
+<!-- ═══ REVIEWS ═══ -->
+<section class="reviews" id="resenas">
+<h2 class="section-title">Lo que dicen nuestros clientes</h2>
+<div class="divider-center"></div>
+<p class="section-subtitle">Tus primeras reseñas aparecerán aquí después de la inauguración</p>
+<div class="reviews-grid">
+<div class="review-card">
+<div class="stars">⭐⭐⭐⭐⭐</div>
+<p class="text">"El ceviche clásico es espectacular. Se nota la frescura del pescado. La atención inmejorable. ¡Volveremos!"</p>
+<div class="author"><div class="avatar">MC</div><div class="name">María C.<span class="source" style="display:block;font-size:.75rem;color:#94a3b8">Google Reviews</span></div></div>
+</div>
+<div class="review-card">
+<div class="stars">⭐⭐⭐⭐⭐</div>
+<p class="text">"La jalea mixta es la mejor que he probado. Crocante por fuera, suave por dentro. El local muy acogedor."</p>
+<div class="author"><div class="avatar">JL</div><div class="name">José L.<span class="source" style="display:block;font-size:.75rem;color:#94a3b8">Google Reviews</span></div></div>
+</div>
+<div class="review-card">
+<div class="stars">⭐⭐⭐⭐⭐</div>
+<p class="text">"Excelente atención, precios justos y la parihuela es imperdible. Recomendado 100%. !"
+
+</p>
+<div class="author"><div class="avatar">AR</div><div class="name">Ana R.<span class="source" style="display:block;font-size:.75rem;color:#94a3b8">TripAdvisor</span></div></div>
+</div>
+</div>
+<div class="review-badge">
+<a href="https://g.page/CEVICHERIA_EL_SEGOVIANO/review" target="_blank">⭐ Déjanos tu reseña en Google</a>
+</div>
+</section>
+
+<!-- ═══ SOCIAL FEED ═══ -->
+<section class="social" id="social">
+<h2 class="section-title">Síguenos en redes</h2>
+<div class="divider-center"></div>
+<p class="section-subtitle">Comparte tu experiencia con nosotros</p>
+<div class="social-grid">
+<div class="social-item">🐟</div>
+<div class="social-item">🍤</div>
+<div class="social-item">🥘</div>
+<div class="social-item">🎉</div>
+</div>
+<div class="social-links">
+<a href="https://www.instagram.com/elsegovianocevicheria" class="ig" target="_blank">📸 Instagram</a>
+<a href="https://www.facebook.com/cevicheriaelsegoviano" class="fb" target="_blank">👍 Facebook</a>
+<a href="https://www.tiktok.com/@elsegovianocevicheria" class="tiktok" target="_blank">🎵 TikTok</a>
+</div>
+</section>
+
+<!-- ═══ DELIVERY ═══ -->
+<section class="delivery" id="delivery">
+<h2 class="section-title">🛵 Delivery</h2>
+<div class="divider-center"></div>
+<p class="section-subtitle">Pide desde casa y recibe todo el sabor del mar</p>
+<div class="delivery-grid">
+<a href="https://wa.me/51999999999?text=Quiero%20hacer%20un%20pedido" class="delivery-card" target="_blank">
+<div class="icon">💬</div>
+<h3>WhatsApp</h3>
+<p>Pide directo por WhatsApp</p>
+</a>
+<a href="https://segoviano.ronsyserp.com" class="delivery-card" target="_blank">
+<div class="icon">🛵</div>
+<h3>App Delivery</h3>
+<p>Pide desde nuestra app</p>
+</a>
+<a href="https://wa.me/51999999999?text=Quiero%20hacer%20un%20pedido" class="delivery-card" target="_blank">
+<div class="icon">💬</div>
+<h3>WhatsApp</h3>
+<p>Pide directo por WhatsApp</p>
+</a>
+<a href="#" class="delivery-card">
+<div class="icon">📍</div>
+<h3>Recojo en local</h3>
+<p>Pasa a recoger tu pedido</p>
+</a>
+</div>
+</section>
+
+<!-- ═══ CONTACT ═══ -->
+<section class="contact" id="contacto">
+<h2 class="section-title">Contáctanos</h2>
+<div class="divider-center"></div>
+<p class="section-subtitle">Estamos listos para atenderte</p>
+<div class="contact-grid">
+<div class="contact-card">
+<div class="icon">📍</div>
+<h3>Dirección</h3>
+<p>[Dirección del local — Lima, Perú]</p>
+<p style="margin-top:.5rem"><a href="https://maps.google.com/?q=[DIRECCION]" target="_blank">📌 Ver en Google Maps</a></p>
+</div>
+<div class="contact-card">
+<div class="icon">📞</div>
+<h3>Contacto</h3>
+<p><a href="tel:+51999999999">+51 999 999 999</a></p>
+<p>Delivery: <a href="https://wa.me/51999999999" target="_blank">WhatsApp</a></p>
+<p><a href="mailto:contacto@cevicheriaelsegoviano.com">contacto@cevicheriaelsegoviano.com</a></p>
+</div>
+<div class="contact-card">
+<div class="icon">🕐</div>
+<h3>Horarios</h3>
+<p>Lun — Sáb: 12:00 pm — 10:00 pm</p>
+<p>Dom: 12:00 pm — 6:00 pm</p>
+</div>
+</div>
+</section>
+
+<!-- ═══ MAP ═══ -->
+<section class="map-section">
+<iframe 
+  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3901.123456789!2d-77.028!3d-12.045!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTPCsDAyJzQyLjAiUyA3N8KwMDEnNDAuOCJX!5e0!3m2!1ses!2spe!4v1234567890"
+  loading="lazy"
+  title="Ubicación de Cevichería El Segoviano"
+  allowfullscreen>
+</iframe>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+<div class="footer-brand">Cevichería <span>El Segoviano</span> 🐟</div>
+<p>La tradición del mar peruano — Hecho con ❤️ por la familia Segovia</p>
+<div class="footer-links">
+<a href="#inicio">Inicio</a>
+<a href="#nosotros">Nosotros</a>
+<a href="#carta">Carta</a>
+<a href="#delivery">Delivery</a>
+<a href="#contacto">Contacto</a>
+</div>
+<div class="footer-copy">© 2026 Cevichería El Segoviano. Todos los derechos reservados.</div>
+</footer>
+
+
+
+<!-- ═══ CAMPAIGN BANNER ═══ -->
+<div class="campaign-banner hidden" id="campBanner">
+    <div class="camp-inner" style="background:linear-gradient(135deg, #dc2626, #991b1b)">
+        <div class="camp-top">
+            <button class="camp-close" onclick="event.stopPropagation();document.getElementById('campBanner').classList.add('hidden')">✕</button>
+            <div class="camp-icon" id="campIcon">⚽</div>
+            <div class="camp-title" id="campTitle">🏆 ¡Vive el Mundial!</div>
+            <div class="camp-msg" id="campMsg">Promociones especiales durante el Mundial</div>
+            <div class="camp-promo" id="campPromo">🔥 Oferta especial</div>
+        </div>
+        <a class="camp-cta" id="campCta" href="#" target="_blank" onclick="event.stopPropagation()">📱 Aprovechar</a>
+    </div>
+</div>
+
+<!-- ═══ WHATSAPP FLOAT ═══ -->
+<a href="https://wa.me/51999999999?text=Quiero%20hacer%20un%20pedido" class="whatsapp-float" target="_blank" aria-label="Pedir por WhatsApp">
+<span class="pulse"></span>💬
+</a>
+
+<script>
+// Countdown
+const launchDate = new Date('2026-06-07T12:00:00-05:00').getTime();
+function updateCountdown(){
+ const n=new Date().getTime(),d=launchDate-n;
+ if(d<=0){document.getElementById('modalCountdown').innerHTML='<div style="color:#fbbf24;font-size:1.5rem;font-weight:700;">🎉 ¡YA ESTAMOS ABIERTOS!</div>';return}
+ document.getElementById('mDays').textContent=String(Math.floor(d/864e5)).padStart(2,'0');
+ document.getElementById('mHours').textContent=String(Math.floor((d%864e5)/36e5)).padStart(2,'0');
+ document.getElementById('mMins').textContent=String(Math.floor((d%36e5)/6e4)).padStart(2,'0');
+ document.getElementById('mSecs').textContent=String(Math.floor((d%6e4)/1e3)).padStart(2,'0');
+}
+updateCountdown();setInterval(updateCountdown,1e3);
+
+// Modal — Se muestra siempre al entrar, se cierra solo por sesión
+function closeModal(){
+  document.getElementById('launchModal').classList.add('hidden');
+  sessionStorage.setItem('inaug_visto_sesion','true');
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  // Limpiar localStorage antiguo para que el modal siempre se muestre
+  localStorage.removeItem('inauguracion_visto');
+  // localStorage cleanup removed caché de campañas para pruebas
+  // Solo oculta si ya se cerró en esta sesión (al recargar la pág vuelve a salir)
+  if(sessionStorage.getItem('inaug_visto_sesion')==='true')
+    document.getElementById('launchModal').classList.add('hidden');
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+document.getElementById('launchModal').addEventListener('click',function(e){if(e.target===this)closeModal()});
+
+// Cuando pasen los segundos del contador y ya estemos en la fecha, auto-ocultar y no mostrar más
+const modalCheckTimer = setInterval(()=>{
+  const d = (window.launchDate || new Date('2026-06-07T12:00:00-05:00').getTime()) - Date.now();
+  if(d <= 0){
+    document.getElementById('launchModal').classList.add('hidden');
+    clearInterval(modalCheckTimer);
+  }
+}, 60000); // Revisa cada minuto
+</script>
+
+<script>
+// ─── LOAD DYNAMIC CONFIG ───
+
+// ─── CAMPAIGN BANNER ───
+let campaignBtnUrl = '#';
+let campaignTimer = null;
+
+function closeCampaign() {
+    document.getElementById('campBanner').classList.remove('visible');
+    document.getElementById('campBanner').classList.add('hidden');
+    localStorage.setItem('camp_cierre', Date.now().toString());
+}
+
+function showCampaign(data) {
+    const banner = document.getElementById('campBanner');
+    banner.className = 'campaign-banner';
+    banner.style.display = 'block';
+    var inner = banner.querySelector('.camp-inner');
+    if(inner) inner.style.background = data.bg_color;
+    document.getElementById('campIcon').textContent = data.icon || '⚽';
+    document.getElementById('campTitle').textContent = data.title;
+    document.getElementById('campMsg').textContent = data.message;
+    document.getElementById('campPromo').textContent = data.promo;
+    document.getElementById('campCta').textContent = data.button_text;
+    campaignBtnUrl = data.button_url || '#';
+    document.getElementById('campCta').href = campaignBtnUrl;
+    
+    // Reproducir animación
+    requestAnimationFrame(() => {
+        banner.classList.add('visible');
+    });
+    
+    // Auto-ocultar después de la animación (5.5s)
+    setTimeout(() => {
+        banner.classList.remove('visible');
+        banner.style.display = '';
+        banner.className = 'campaign-banner hidden';
+    }, 5500);
+}
+
+function checkCampaign(cfg) {
+    if(!cfg.campaigns || !cfg.campaigns.enabled) return;
+    
+    const ahora = Date.now();
+    const items = [...(cfg.campaigns.items || []), ...(cfg.campaigns.custom_campaigns || [])];
+    
+    for(const camp of items) {
+        if(!camp.active) continue;
+        const start = new Date(camp.start_date).getTime();
+        const end = new Date(camp.end_date).getTime();
+        if(ahora >= start && ahora <= end) {
+            showCampaign(camp);
+            return;
+        }
+    }
+}
+
+// Update campaign check in the config loader
+const origThen = window.loadConfigThen;
+
+fetch('/config.json')
+  .then(r=>r.json())
+  .then(cfg=>{
+    // WhatsApp phone (use first number)
+    const phone = cfg.contact.phones[0] || '+51 999 999 999';
+    const waMsg = encodeURIComponent(cfg.contact.whatsapp_message || 'Quiero hacer un pedido');
+    const waUrl = `https://wa.me/${phone.replace(/[^0-9]/g,'')}?text=${waMsg}`;
+    
+    // Update ALL WhatsApp links
+    document.querySelectorAll('a[href*="wa.me"]').forEach(a => a.href = waUrl);
+    
+    // Update contact info
+    const addrEl = document.querySelector('.contact-card p');
+    if(addrEl && cfg.contact.address) addrEl.textContent = cfg.contact.address;
+    
+    // Social links
+    if(cfg.social.instagram) {
+      const ig = document.querySelector('a.ig');
+      if(ig) ig.href = cfg.social.instagram;
+    }
+    if(cfg.social.facebook) {
+      const fb = document.querySelector('a.fb');
+      if(fb) fb.href = cfg.social.facebook;
+    }
+    if(cfg.social.tiktok) {
+      const tt = document.querySelector('a.tiktok');
+      if(tt) tt.href = cfg.social.tiktok;
+    }
+
+    // Gallery images
+    if(cfg.gallery && cfg.gallery.items) {
+      document.querySelectorAll('.gallery-item').forEach((item, i) => {
+        if(i < cfg.gallery.items.length && cfg.gallery.items[i].image) {
+          const label = item.querySelector('.label');
+          const imgUrl = cfg.gallery.items[i].image;
+          item.innerHTML = `<img src="${imgUrl}" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0" alt="${cfg.gallery.items[i].title}">`;
+          if(label) item.appendChild(label);
+          item.style.position = 'relative';
+        }
+        if(i < cfg.gallery.items.length) {
+          const label = item.querySelector('.label');
+          if(label) label.textContent = cfg.gallery.items[i].title;
+        }
+      });
+    }
+
+    // Inauguration modal
+    if(cfg.inauguration && !cfg.inauguration.enabled) {
+      document.getElementById('launchModal').classList.add('hidden');
+    }
+    if(cfg.inauguration && cfg.inauguration.date) {
+      window.launchDate = new Date(cfg.inauguration.date).getTime();
+    }
+    if(cfg.inauguration && cfg.inauguration.title) {
+      const badge = document.querySelector('.modal .badge');
+      if(badge) badge.textContent = cfg.inauguration.title;
+    }
+    if(cfg.inauguration && cfg.inauguration.message) {
+      const surprise = document.querySelector('.modal .surprise span');
+      if(surprise) surprise.textContent = cfg.inauguration.message;
+    }
+  })
+
+    // Check for active campaigns
+    checkCampaign(cfg);
+  })
+  .catch(()=>{}); // Silently fail if config not available
+
+<script>
+// Debug: Check campaign status on load and log it
+fetch('/config.json').then(r=>r.json()).then(cfg=>{
+  if(cfg.campaigns) {
+    var c = cfg.campaigns.items.find(function(x){return x.active});
+    if(c) console.log('🏆 Campaña activa:', c.title, c.promo);
+    else console.log('❌ No hay campaña activa');
+  }
+}).catch(function(e){console.log('Error:', e)});
+</script>
+
+<script>
+// ─── INDEPENDIENTE: Carga campaña directamente ───
+// No depende de ningún otro fetch. Si falla, no afecta nada más.
+document.addEventListener('DOMContentLoaded', function() {
+  fetch('/config.json')
+    .then(function(r) { return r.json(); })
+    .then(function(cfg) {
+      var ahora = Date.now();
+      if(!cfg.campaigns || !cfg.campaigns.enabled) return;
+      
+      // Buscar la primera campaña activa dentro del rango de fechas
+      var items = cfg.campaigns.items || [];
+      for(var i = 0; i < items.length; i++) {
+        var camp = items[i];
+        if(!camp.active) continue;
+        
+        var start = new Date(camp.start_date).getTime();
+        var end = new Date(camp.end_date).getTime();
+        
+        if(ahora >= start && ahora <= end) {
+          // Mostrar banner
+          var banner = document.getElementById('campBanner');
+          if(!banner) return;
+          banner.className = 'campaign-banner';
+          banner.style.background = camp.bg_color || 'linear-gradient(135deg, #dc2626, #991b1b)';
+          document.getElementById('campIcon').textContent = camp.icon || '⚽';
+          document.getElementById('campTitle').textContent = camp.title || '¡Promoción!';
+          document.getElementById('campMsg').textContent = camp.message || '';
+          document.getElementById('campPromo').textContent = camp.promo || '🔥 Oferta';
+          document.getElementById('campCta').textContent = camp.button_text || '📱 Ver';
+          document.getElementById('campCta').href = camp.button_url || '#';
+          window.campaignBtnUrl = camp.button_url || '#';
+          
+          // Mostrar inmediatamente
+          requestAnimationFrame(function() {
+            banner.classList.add('visible');
+          });
+          return;
+        }
+      }
+    })
+    .catch(function() {});
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %} — Notificaciones{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="mb-6">
+        <a href="/admin" class="text-sm text-emerald-400 hover:text-emerald-300">&larr; Volver al panel</a>
+        <h1 class="text-2xl font-bold mt-2">Configuración de notificaciones</h1>
+        <p class="text-gray-400 mt-1">Configura cómo recibir alertas cuando otro admin ejecute acciones críticas.</p>
+    </div>
+
+    <!-- Telegram -->
+    <div class="bg-gray-800 rounded-lg p-6 mb-6">
+        <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
+            <span>🤖</span> Telegram
+        </h2>
+        <p class="text-gray-400 text-sm mb-4">Recibe notificaciones en tu Telegram cuando otro admin ejecute acciones como start/stop/restart.</p>
+        <form method="post" action="/admin/notificaciones/telegram" class="space-y-4">
+            <div>
+                <label for="bot_token" class="block text-sm font-medium text-gray-300 mb-1">Bot Token</label>
+                <input type="text" id="bot_token" name="bot_token"
+                    value="{{ configs.get('telegram', {}).get('bot_token', '') }}"
+                    placeholder="123456789:ABCdefGHIjklmNOPqrstUVwxyz"
+                    class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-emerald-500 font-mono text-sm">
+            </div>
+            <div>
+                <label for="chat_id" class="block text-sm font-medium text-gray-300 mb-1">Chat ID</label>
+                <input type="text" id="chat_id" name="chat_id"
+                    value="{{ configs.get('telegram', {}).get('chat_id', '') }}"
+                    placeholder="-1001234567890"
+                    class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-500 focus:ring-2 focus:ring-emerald-500 font-mono text-sm">
+            </div>
+            <div class="flex items-center gap-2">
+                <input type="checkbox" id="enabled" name="enabled" value="true"
+                    {% if configs.get('telegram', {}).get('bot_token') %}checked{% endif %}
+                    class="rounded bg-gray-700 border-gray-600 text-emerald-500">
+                <label for="enabled" class="text-sm text-gray-300">Habilitado</label>
+            </div>
+            <div class="flex gap-3">
+                <button type="submit"
+                    class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2 px-4 rounded-lg transition-colors text-sm">
+                    Guardar configuración
+                </button>
+                <a href="/admin/notificaciones/test"
+                    class="bg-gray-600 hover:bg-gray-500 text-white font-medium py-2 px-4 rounded-lg transition-colors text-sm">
+                    Enviar prueba
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Info -->
+    <div class="bg-gray-800/50 rounded-lg p-4 text-sm text-gray-400">
+        <h3 class="font-medium text-gray-300 mb-2">📋 ¿Cómo obtener tu Chat ID de Telegram?</h3>
+        <ol class="list-decimal list-inside space-y-1">
+            <li>Crea un bot con <a href="https://t.me/BotFather" class="text-emerald-400 hover:text-emerald-300">@BotFather</a> y obtén su token</li>
+            <li>Inicia un chat con tu bot y envía <code class="text-emerald-400 bg-gray-900 px-1 rounded">/start</code></li>
+            <li>Visita <code class="text-emerald-400 bg-gray-900 px-1 rounded">https://api.telegram.org/bot&lt;TOKEN&gt;/getUpdates</code></li>
+            <li>Busca el campo <code class="text-emerald-400 bg-gray-900 px-1 rounded">chat.id</code> en la respuesta</li>
+        </ol>
+    </div>
+</div>
+{% endblock %}
