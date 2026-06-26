@@ -1985,6 +1985,13 @@ async def cache_control_middleware(request: Request, call_next):
     return response
 
 
+# ─── HEALTH ──────────────────────────────────────────────────────────────────
+
+@app.get("/health")
+async def health():
+    return {"status": "ok", "app": "RonSys Manager"}
+
+
 # ─── STARTUP ──────────────────────────────────────────────────────────────────
 
 @app.on_event("startup")
