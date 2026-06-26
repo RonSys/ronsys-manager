@@ -5,8 +5,7 @@
 >
 > **URL:** https://manager.ronsyserp.com
 > **Carpeta:** `~/docker/manager/`
-> **Propósito:** Este VPS es el entorno de **pruebas como producción (pre-prod)**.
-> El servidor local funciona como **QA** con esta misma estructura replicable.
+> **Estado:** ✅ Migrando de Jinja2 a React (SPA)
 
 ---
 
@@ -14,301 +13,197 @@
 
 ```
 Internet → Cloudflare (SSL/TLS Flexible) → VPS :80 → manager-nginx-1 (host)
-                                                          │
-                                                          ├── manager.ronsyserp.com        → :5000 (Flask App)
-                                                          ├── ronsyserp.com                → :8081 (IaaS Frontend)
-                                                          ├── cevicheriaelsegoviano...     → :3000 (Segoviano Next.js)
-                                                          ├── transformacionesdigitales... → :8080 (Web Landing)
-                                                          ├── stratify.ronsyserp.com       → :8082 (Stratify Frontend)
-                                                          └── gestion-examenes...          → :3099 (Extractor)
+ │
+ ├── manager.ronsyserp.com    → :5000 → FastAPI + React SPA 🆕
+ ├── ronsyserp.com            → :8081 → IaaS Frontend (React)
+ ├── cevicheriaelsegoviano... → :3000 → Segoviano (Next.js)
+ ├── transformacionesdigitales... → :8080 → Web Landing
+ ├── stratify.ronsyserp.com   → :8082 → Stratify Frontend
+ └── gestion-examenes...      → :3099 → Extractor
 ```
 
 ---
 
-## 🔷 Iteración 1: Manager App (Flask + PostgreSQL)
+## Stack Tecnológico
 
-### Propósito
-Servicio central para gestionar el ecosistema: autenticación, CRUD de proyectos, logs de contenedores, whitelist dinámica.
+| Componente | Tecnología | Estado |
+|---|---|---|
+| **Backend** | **FastAPI** (Python 3.12 + SQLAlchemy async) | ✅ Producción |
+| **Frontend** | **React 18 + Vite + TypeScript + TailwindCSS 4** | ✅ Nueva SPA |
+| ~~Frontend legacy~~ | ~~Jinja2 Templates~~ | 🚧 En migración |
+| **Base de datos** | PostgreSQL 16 | ✅ Producción |
+| **Auth** | JWT + bcrypt + TOTP 2FA + Recovery Codes | ✅ |
+| **Docker SDK** | `docker-py` — control de contenedores | ✅ |
+| **Nginx** | Reverse proxy global (host network) | ✅ |
+| **Monitoreo** | Health checks + Logs | ✅ |
 
-### Stack
-| Componente | Tecnología |
-|---|---|
-| Backend | Python + Flask + SQLAlchemy (async) |
-| Base de datos | PostgreSQL 16 (autenticación y sesiones) |
-| Autenticación | JWT + bcrypt |
-| Docker SDK | `docker-py` — control de contenedores desde la app |
-| Frontend | Jinja2 Templates + TailwindCSS |
+---
 
-### Archivos clave
+## 🗂️ Estructura del Proyecto
+
 ```
 manager/
-├── app.py              # Aplicación Flask principal
-├── auth.py             # Login, registro, JWT
-├── db.py               # Modelos SQLAlchemy
-├── docker_client.py    # Integración con Docker SDK
-├── seed.py             # Datos iniciales
-├── Dockerfile          # Imagen del manager
-├── docker-compose.yml  # Orquestación completa
-├── requirements.txt    # Dependencias Python
-├── templates/          # Jinja2 views (login, dashboard, admin)
-├── static/             # CSS, JS, assets
-├── secrets/            # JWT secret (gitignored)
-├── scripts/            # init-secrets.sh, rotate-secrets.sh, etc.
-├── logs/               # Logs de acceso
-└── tests/              # Tests unitarios
+├── backend/                   ← 🧠 FastAPI API
+│   ├── src/
+│   │   ├── main.py           ← Rutas y lógica (FastAPI)
+│   │   ├── auth.py           ← JWT, TOTP, bcrypt
+│   │   ├── db.py             ← Modelos SQLAlchemy
+│   │   ├── docker_client.py  ← Docker SDK wrapper
+│   │   ├── seed.py           ← Datos iniciales
+│   │   ├── templates/        ← 🚧 Jinja2 (legacy, migrando)
+│   │   └── static/           ← CSS legacy
+│   ├── tests/                ← Tests pytest
+│   ├── Dockerfile
+│   └── requirements.txt
+├── frontend/                  ← ⚛️ React SPA (nuevo)
+│   ├── src/
+│   │   ├── components/       ← Sidebar, AppLayout
+│   │   ├── pages/            ← Login, Dashboard, Admin, Whitelist, Audit
+│   │   ├── contexts/         ← AuthContext
+│   │   ├── services/         ← API client
+│   │   └── types/            ← TypeScript interfaces
+│   ├── dist/                 ← Build estático (servido por nginx)
+│   ├── package.json
+│   └── vite.config.ts
+├── devops/                    ← 🔧 Infraestructura
+│   ├── nginx/
+│   │   ├── conf.d/           ← ronsyserp.com.conf (reverse proxy)
+│   │   └── html/             ← Páginas estáticas
+│   ├── postgres/             ← Docker compose de BD
+│   └── scripts/              ← WireGuard, fail2ban, rotate-secrets
+├── docker-compose.yml         ← Orquestación principal
+├── .env.example
+├── .gitignore
+└── README.md
 ```
 
-### Cómo desplegar (QA o Producción)
+---
+
+## 🔷 Componentes del Sistema
+
+### Backend (FastAPI)
+
+45 endpoints organizados en:
+
+| Grupo | Rutas | Función |
+|---|---|---|
+| Auth | `/login`, `/login/2fa`, `/register`, `/logout` | Autenticación + 2FA |
+| Dashboard | `/dashboard` | Panel principal con proyectos |
+| Containers | `/containers/{name}/{start\|stop\|restart\|logs}` | Control Docker |
+| Projects | `/projects/{name}/{start\|stop\|restart}` | Control de proyectos |
+| Admin | `/admin`, `/admin/users/*`, `/admin/projects/*` | Gestión de usuarios y proyectos |
+| Whitelist | `/admin/whitelist/*` | IP whitelist dinámica |
+| 2FA | `/admin/2fa/*` | Configuración 2FA |
+| Audit | `/admin/audit` | Log de auditoría |
+
+### Frontend (React SPA) 🆕
+
+| Página | Ruta | Estado |
+|---|---|---|
+| Login | `/login` | ✅ |
+| 2FA | `/login/2fa` | ✅ |
+| Registro | `/register` | ✅ |
+| Dashboard | `/dashboard` | ✅ |
+| Admin | `/admin` | ✅ |
+| Whitelist | `/admin/whitelist` | ✅ |
+| Auditoría | `/admin/audit` | ✅ |
+| Container Logs | `/containers/{name}/logs` | 🚧 Pendiente |
+| Configuración 2FA | `/admin/2fa` | 🚧 Pendiente |
+
+---
+
+## 🔐 Seguridad
+
+| Medida | Implementación |
+|---|---|
+| **Autenticación** | JWT con cookies HttpOnly + SameSite=Lax |
+| **2FA** | TOTP (Google Authenticator) + Recovery Codes |
+| **CSRF** | HMAC + Referer check (backend) |
+| **IP Whitelist** | Doble capa: nginx (hard block) + app (whitelist.json) |
+| **Rate Limit** | 10 intentos / 60s por IP |
+| **Fail2Ban** | Script `setup-fail2ban.sh` |
+| **WireGuard VPN** | Script `setup-wireguard.sh` |
+| **HSTS** | Cabecera activa |
+| **Modo degradado** | Bloquea todo acceso no crítico ante ataques |
+| **Notificaciones** | Telegram + Email (alertas de seguridad) |
+
+### Capa 1: Nginx (hard block)
+```nginx
+allow 181.66.176.7;      # Rony — laptop IPv4
+allow 2001:1388:1761:...  # Rony — rango IPv6
+deny all;                  # Resto bloqueado
+```
+
+### Capa 2: App (whitelist.json)
+Panel `/admin/whitelist` en la UI. Persiste en `/api/whitelist/whitelist.json`.
+
+---
+
+## 🚀 Despliegue
 
 ```bash
 # 1. Ir a la carpeta
 cd ~/docker/manager
 
-# 2. Crear secrets iniciales
-bash scripts/init-secrets.sh
+# 2. Copiar .env desde no-git/
+cp no-git/.env .env
 
-# 3. Levantar servicios
+# 3. Construir frontend React
+cd frontend && npm ci && npm run build && cd ..
+
+# 4. Construir backend
+docker compose build manager
+
+# 5. Levantar todo
 docker compose up -d
 
-# 4. Verificar
-curl http://localhost:5000/health
-
-# 5. Sembrar datos iniciales (admin y proyectos)
-docker compose exec manager python seed.py
+# 6. Sembrar datos (solo primera vez)
+docker compose exec manager python src/seed.py
 ```
 
-### Puertos
-| Servicio | Puerto Host | Uso |
-|---|---|---|
-| manager | `5000` | Flask backend |
-| postgres-auth | `127.0.0.1:5433` | Base de datos (solo localhost) |
-
----
-
-## 🔷 Iteración 2: Nginx Reverse Proxy Global (manager-nginx-1)
-
-### Propósito
-Único punto de entrada al VPS. Enruta cada subdominio al contenedor correcto usando `network_mode: host`.
-
-### Archivo clave
-```
-manager/nginx/conf.d/ronsyserp.com.conf
-```
-
-### Subdominios enrutados
-
-| Subdominio | Proxy Pass | Contenedor Destino |
-|---|---|---|
-| `manager.ronsyserp.com` → `/` | `127.0.0.1:5000` | manager-manager-1 |
-| `manager.ronsyserp.com` → `/api/iaas/` | `127.0.0.1:8000` | iaas-backend-prod |
-| `manager.ronsyserp.com` → `/api/segoviano/` | `127.0.0.1:3000` | segoviano-frontend-1 |
-| `ronsyserp.com` / `www.ronsyserp.com` | `127.0.0.1:8081` | iaas-frontend-prod |
-| `cevicheriaelsegoviano.ronsyserp.com` → `/` | `127.0.0.1:3000` | segoviano-frontend-1 |
-| `cevicheriaelsegoviano.ronsyserp.com` → `/api/` | `127.0.0.1:8085` | devops-nginx-1 → devops-backend-1 |
-| `segoviano.ronsyserp.com` | `127.0.0.1:3000` | segoviano-frontend-1 |
-| `transformacionesdigitales.ronsyserp.com` → `/` | `127.0.0.1:8080` | pagina_web_frontend |
-| `transformacionesdigitales.ronsyserp.com` → `/api/` | `127.0.0.1:8001` | pagina_web_backend |
-| `gestion-examenes.ronsyserp.com` | `127.0.0.1:3099` | emo-gestion-examenes |
-| `stratify.ronsyserp.com` | `127.0.0.1:8082` | stratify-frontend |
-
-### Cómo desplegar
-
+### Actualizar frontend (React) solo
 ```bash
-# 1. El contenedor ya se levanta con docker compose up -d (servicio nginx)
-# 2. Para recargar configuración tras cambios:
-docker exec manager-nginx-1 nginx -s reload
-
-# 3. Para probar la sintaxis antes de recargar:
-docker exec manager-nginx-1 nginx -t
+cd ~/docker/manager/frontend
+npm run build
+sudo docker exec manager-nginx-1 nginx -s reload
 ```
-
-### ⚠️ Regla de oro para agregar un nuevo proyecto
-
-Cada vez que despliegues un nuevo proyecto en este VPS:
-
-1. El contenedor debe exponer un puerto único en `127.0.0.1`
-2. Agregar un bloque `server` en `ronsyserp.com.conf` con el subdominio
-3. Agregar el registro DNS tipo A en Cloudflare apuntando a la IP del VPS
-4. Recargar nginx: `docker exec manager-nginx-1 nginx -s reload`
-
----
-
-## 🔷 Iteración 3: IP Whitelist y Seguridad
-
-### Propósito
-Restringir el acceso a `manager.ronsyserp.com` solo a IPs autorizadas (Rony y co-admin futuro).
-
-### Implementación
-
-La whitelist se aplica en **dos capas**:
-
-#### Capa 1: Nginx (hard block)
-```nginx
-# En manager/nginx/conf.d/ronsyserp.com.conf
-allow 181.66.176.7;              # Rony — laptop IPv4
-allow 2001:1388:1761:1cdf::/64;  # Rony — rango IPv6
-allow 10.0.0.0/24;               # VPN futura
-deny all;                         # Resto del mundo bloqueado
-```
-
-#### Capa 2: App (whitelist.json)
-- Panel `/admin/whitelist` en la app de manager
-- Persiste en `/api/whitelist/whitelist.json`
-
-### Cloudflare Integration
-
-```nginx
-# Las IPs reales del cliente se restauran así:
-set_real_ip_from 173.245.48.0/20;
-...
-real_ip_header CF-Connecting-IP;
-```
-
-Esto evita que nginx vea las IPs de Cloudflare en lugar de la IP real del cliente.
-
-### Cómo actualizar la whitelist
-
-#### Opción 1 — Manual (nginx)
-```bash
-# 1. Editar el archivo
-nano ~/docker/manager/nginx/conf.d/ronsyserp.com.conf
-
-# 2. Buscar el bloque "IP Whitelist" y cambiar las IPs
-
-# 3. Verificar sintaxis y recargar
-docker exec manager-nginx-1 nginx -t
-docker exec manager-nginx-1 nginx -s reload
-```
-
-#### Opción 2 — Desde el panel web
-- Ir a `https://manager.ronsyserp.com/admin/whitelist`
-- Agregar/quitar IPs desde la UI
-- El panel ejecuta el reload automáticamente
-
-#### Opción 3 — Script rápido (emergencia)
-```bash
-# Backup automático con timestamp
-cp ~/docker/manager/nginx/conf.d/ronsyserp.com.conf{,.bak.$(date +%Y%m%d_%H%M%S)}
-
-# Editar in-place
-sed -i 's/allow OLD_IP;/allow NEW_IP;/' ~/docker/manager/nginx/conf.d/ronsyserp.com.conf
-
-# Recargar
-docker exec manager-nginx-1 nginx -t && docker exec manager-nginx-1 nginx -s reload
-```
-
-### Seguridad adicional
-
-| Medida | Implementación |
-|---|---|
-| Fail2Ban | `scripts/setup-fail2ban.sh` — monitorea access.log |
-| VPN | WireGuard preparado (`scripts/setup-wireguard.sh`) |
-| SSL/TLS | Cloudflare maneja SSL externamente (modo Flexible) |
-| HSTS | Cabecera activa: `Strict-Transport-Security` |
-| IP bloqueada | Página `vpn-required.html` con instrucciones |
 
 ---
 
 ## 🔁 Flujo de Replicación: QA → Producción
 
-### Escenario: Desplegar en servidor local (QA)
-
 ```bash
-# En el servidor local:
-# 1. Clonar la estructura
-scp -r rony@VPS:~/docker/manager ~/docker/
+# En servidor local:
+rsync -avz rony@VPS:~/docker/manager/ ~/docker/manager/ \
+  --exclude=no-git --exclude=.env --exclude=node_modules
 
-# 2. Ajustar dominios locales (ej: manager.qa.ronsyserp.com)
-#    o usar IP directa
-
-# 3. Cambiar en docker-compose.yml:
-#    - PostgreSQL passwords
-#    - JWT_SECRET
-#    - Puerto expuesto si hay conflicto
-
-# 4. Crear secrets
-bash ~/docker/manager/scripts/init-secrets.sh
-
-# 5. Levantar
-cd ~/docker/manager && docker compose up -d
-
-# 6. Sembrar datos
-docker compose exec manager python seed.py
+# Ajustar .env y levantar
+cd ~/docker/manager && cp no-git/.env .env
+docker compose up -d
 ```
 
 ### Checklist de replicación
 
-- [ ] PostgreSQL 16 corriendo y accesible
-- [ ] JWT_SECRET generado y montado como secreto Docker
-- [ ] Puerto `5000` libre en el host
+- [ ] PostgreSQL 16 accesible
+- [ ] JWT_SECRET generado
+- [ ] Puerto `5000` libre
 - [ ] Docker socket montado (`/var/run/docker.sock`)
-- [ ] Carpeta `~/docker` montada para acceso a proyectos
-- [ ] Nginx config validado (`nginx -t`)
-- [ ] DNS apuntando (si aplica)
-- [ ] Whitelist actualizada con IPs del entorno QA
-
----
-
-## 📁 Estructura completa del proyecto
-
-```
-manager/
-├── app.py                     # Flask app principal
-├── auth.py                    # Login, JWT, registro
-├── db.py                      # Modelos SQLAlchemy
-├── docker_client.py           # Docker SDK wrapper
-├── seed.py                    # Seed data
-├── Dockerfile                 # Imagen Docker
-├── docker-compose.yml         # Orquestación
-├── requirements.txt           # Python deps
-├── .dockerignore
-├── ITERACIONES.md             # Este archivo 📄
-│
-├── app/                       # Módulos adicionales
-│   └── whitelist/
-│       └── whitelist.json     # IPs autorizadas (app-level)
-│
-├── nginx/
-│   ├── conf.d/
-│   │   └── ronsyserp.com.conf # ✅ Config principal (editame)
-│   ├── html/                  # Páginas estáticas
-│   │   ├── vpn-required.html
-│   │   └── cevicheriaelsegoviano/
-│   ├── ssl/                   # Certs (futuro Full Strict)
-│   └── docker-compose.yml     # Nginx standalone (si aplica)
-│
-├── templates/                 # Jinja2 templates
-├── static/                    # Assets frontend
-├── secrets/                   # JWT secret (gitignored)
-├── scripts/                   # Utilidades
-│   ├── init-secrets.sh
-│   ├── rotate-secrets.sh
-│   ├── setup-fail2ban.sh
-│   ├── setup-wireguard.sh
-│   └── emergency-token.sh
-├── logs/                      # Manager access logs
-├── postgres-auth/             # Init scripts DB
-└── tests/                     # Tests
-```
+- [ ] Carpeta `~/docker` accesible
+- [ ] DNS configurado
+- [ ] Whitelist actualizada
 
 ---
 
 ## 📌 Notas importantes
 
 ### Puerto 80 en modo host
-El contenedor `manager-nginx-1` usa `network_mode: host`, lo que significa que **escucha directamente en el puerto 80 del VPS**. No hay port mapping. Esto permite que nginx vea las IPs reales de los clientes y funcione como reverse proxy global.
+`manager-nginx-1` usa `network_mode: host`. Escucha directo en puerto 80 del VPS.
 
 ### Cloudflare modo Flexible
-Actualmente SSL termina en Cloudflare y la conexión Cloudflare → VPS va en HTTP plano. Para cambiar a **Full Strict**:
-1. Generar certificado SSL local en `nginx/ssl/`
-2. Descomentar el bloque SSL en la config
-3. Cambiar modo en dashboard Cloudflare
+SSL termina en Cloudflare → VPS en HTTP. Para Full Strict: generar cert en `no-git/ssl/`.
 
-### Logs de acceso
+### Logs
 ```bash
-# Ver intentos de conexión al manager (útil para debug)
 docker exec manager-nginx-1 tail -f /var/log/nginx/manager.access.log
-
-# Ver errores de nginx
-docker logs manager-nginx-1
+docker logs manager-manager-1 -f
 ```
